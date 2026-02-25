@@ -7,119 +7,174 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #0f0a2e;
-      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', sans-serif;
+      background: #F8F9FD;
+      color: #1E293B;
       line-height: 1.8;
-      padding: 24px 16px 60px;
+      padding: 32px 20px 80px;
       max-width: 720px;
       margin: 0 auto;
     }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .icon {
+      font-size: 36px;
+    }
     h1 {
       font-size: 24px;
-      font-weight: 700;
-      color: #a78bfa;
-      margin-bottom: 8px;
+      font-weight: 800;
+      color: #7E22CE;
     }
     .updated {
       font-size: 13px;
-      color: rgba(255,255,255,0.4);
-      margin-bottom: 32px;
+      color: #94A3B8;
+      margin-bottom: 28px;
+    }
+    .intro {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px 20px;
+      font-size: 14px;
+      color: #475569;
+      border: 1px solid #F1F5F9;
+      margin-bottom: 28px;
+      line-height: 1.8;
     }
     h2 {
-      font-size: 17px;
-      font-weight: 600;
-      color: #c4b5fd;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0F172A;
       margin: 28px 0 10px;
-      padding-left: 10px;
-      border-left: 3px solid #7c3aed;
+      padding-left: 12px;
+      border-left: 3px solid #9333EA;
     }
     p, li {
       font-size: 14px;
-      color: rgba(255,255,255,0.75);
+      color: #475569;
       margin-bottom: 8px;
     }
-    ul { padding-left: 20px; }
-    a { color: #a78bfa; }
+    ul {
+      padding-left: 20px;
+      margin-bottom: 4px;
+    }
+    li { margin-bottom: 6px; }
+    a { color: #9333EA; text-decoration: none; }
+    a:hover { text-decoration: underline; }
     .box {
-      background: rgba(167,139,250,0.08);
-      border: 1px solid rgba(167,139,250,0.2);
-      border-radius: 12px;
-      padding: 16px;
-      margin-top: 12px;
+      background: #fff;
+      border: 1px solid #F1F5F9;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-top: 10px;
+    }
+    .box li { margin-bottom: 12px; }
+    .box li:last-child { margin-bottom: 0; }
+    .highlight {
+      background: #F3E8FF;
+      border: 1px solid #DDD6FE;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-top: 10px;
+    }
+    .highlight p { color: #6B21A8; margin-bottom: 4px; }
+    strong { color: #1E293B; }
+    .badge {
+      display: inline-block;
+      background: #F3E8FF;
+      color: #7E22CE;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-left: 6px;
+      vertical-align: middle;
     }
   </style>
 </head>
 <body>
 
-  <h1>💎 보석 컬러링 개인정보처리방침</h1>
-  <p class="updated">최종 수정일: 2026년 2월 25일</p>
+  <div class="header">
+    <span class="icon">💎</span>
+    <h1>보석 컬러링</h1>
+  </div>
+  <p class="updated">개인정보처리방침 &nbsp;·&nbsp; 최종 수정일: 2026년 2월 25일</p>
 
-  <p>
-    보석 컬러링(이하 "앱")은 이용자의 개인정보를 매우 중요하게 생각합니다.
-    본 방침은 앱이 수집하는 정보, 사용 목적, 보호 방법에 대해 안내합니다.
-  </p>
+  <div class="intro">
+    보석 컬러링(이하 "앱")은 이용자의 개인정보를 소중히 여깁니다.<br />
+    본 방침은 앱이 수집하는 정보, 사용 목적, 보호 방법을 안내합니다.
+  </div>
 
   <h2>1. 수집하는 정보</h2>
-  <p>앱은 아래와 같은 정보를 수집합니다.</p>
-  <ul>
-    <li><strong>기기 식별자</strong>: 광고 게재를 위한 Google 광고 ID</li>
-    <li><strong>앱 사용 데이터</strong>: 게임 진행 상황, 포인트, 출석 기록 (기기 내 로컬 저장)</li>
-    <li><strong>광고 관련 데이터</strong>: Google AdMob이 광고 최적화를 위해 수집하는 정보</li>
-  </ul>
-
-  <h2>2. 수집 목적</h2>
-  <ul>
-    <li>게임 진행 상황 저장 및 복원</li>
-    <li>포인트·출석체크·퀘스트 기록 유지</li>
-    <li>맞춤형 광고 게재 (Google AdMob)</li>
-    <li>앱 성능 개선 및 오류 분석</li>
-  </ul>
-
-  <h2>3. 제3자 서비스</h2>
-  <p>앱은 아래 제3자 서비스를 사용하며, 각 서비스의 개인정보 처리방침이 적용됩니다.</p>
   <div class="box">
     <ul>
       <li>
-        <strong>Google AdMob</strong> (광고 서비스)<br />
-        <a href="https://policies.google.com/privacy" target="_blank">https://policies.google.com/privacy</a>
+        <strong>앱 사용 데이터</strong><span class="badge">기기 내 저장</span><br />
+        색칠 진행 상황, 포인트, 출석 기록 — 기기 내 로컬에만 저장되며 외부 서버로 전송되지 않습니다.
       </li>
-      <li style="margin-top:10px;">
+      <li>
+        <strong>카메라 / 갤러리 접근</strong><span class="badge">선택 권한</span><br />
+        "도안 만들기" 기능 사용 시 사진을 픽셀 도안으로 변환하기 위해 일시적으로 접근합니다.
+        선택한 이미지는 기기 내에서만 처리되며 외부로 전송되지 않습니다.
+      </li>
+    </ul>
+  </div>
+
+  <h2>2. 수집 목적</h2>
+  <ul>
+    <li>색칠 진행 상황 저장 및 복원</li>
+    <li>포인트·출석체크·일일 퀘스트 기록 유지</li>
+    <li>내 사진을 보석 도안으로 변환 (도안 만들기 기능)</li>
+  </ul>
+
+  <h2>3. 광고</h2>
+  <p>현재 이 앱에는 <strong>광고가 포함되어 있지 않습니다.</strong></p>
+  <p>향후 광고가 추가될 경우 본 방침을 업데이트하고 사전에 안내하겠습니다.</p>
+
+  <h2>4. 제3자 서비스</h2>
+  <div class="box">
+    <ul>
+      <li>
         <strong>Expo / React Native</strong> (앱 프레임워크)<br />
         <a href="https://expo.dev/privacy" target="_blank">https://expo.dev/privacy</a>
       </li>
     </ul>
   </div>
 
-  <h2>4. 개인정보 보관 및 삭제</h2>
+  <h2>5. 개인정보 보관 및 삭제</h2>
   <ul>
-    <li>게임 데이터(진행 상황, 포인트 등)는 기기 내에만 저장되며 외부 서버로 전송되지 않습니다.</li>
-    <li>앱을 삭제하면 모든 로컬 데이터가 함께 삭제됩니다.</li>
-    <li>광고 관련 데이터는 Google 정책에 따라 처리됩니다.</li>
+    <li>모든 앱 데이터는 사용자의 기기 내에만 저장됩니다.</li>
+    <li>외부 서버에 개인정보를 저장하거나 전송하지 않습니다.</li>
+    <li>앱을 삭제하면 기기에 저장된 모든 데이터가 함께 삭제됩니다.</li>
+    <li>앱 설정 화면에서 진행 데이터를 직접 초기화할 수 있습니다.</li>
   </ul>
 
-  <h2>5. 아동 개인정보 보호</h2>
+  <h2>6. 아동 개인정보 보호</h2>
   <p>
     앱은 만 14세 미만 아동을 대상으로 의도적으로 개인정보를 수집하지 않습니다.
-    만 14세 미만 이용자는 법정대리인의 동의 하에 앱을 사용해 주시기 바랍니다.
+    만 14세 미만 이용자는 보호자의 지도 하에 앱을 사용해 주시기 바랍니다.
   </p>
 
-  <h2>6. 이용자의 권리</h2>
+  <h2>7. 이용자의 권리</h2>
   <ul>
-    <li>앱 설정에서 진행 데이터를 직접 초기화할 수 있습니다.</li>
-    <li>기기 설정에서 Google 광고 ID를 재설정하거나 광고 개인화를 비활성화할 수 있습니다.</li>
+    <li>앱 설정 화면에서 색칠 진행 데이터를 직접 초기화할 수 있습니다.</li>
+    <li>기기 설정에서 카메라·갤러리 접근 권한을 언제든지 철회할 수 있습니다.</li>
   </ul>
 
-  <h2>7. 개인정보처리방침 변경</h2>
+  <h2>8. 개인정보처리방침 변경</h2>
   <p>
     본 방침은 관련 법령 또는 서비스 변경에 따라 업데이트될 수 있습니다.
-    변경 시 앱 내 공지 또는 본 페이지를 통해 안내합니다.
+    변경 시 앱 내 공지 또는 본 페이지를 통해 사전에 안내합니다.
   </p>
 
-  <h2>8. 문의</h2>
-  <div class="box">
+  <h2>9. 문의</h2>
+  <div class="highlight">
     <p>개인정보 처리에 관한 문의사항은 아래 이메일로 연락해 주세요.</p>
     <p><strong>이메일:</strong> <a href="mailto:nayejin259@gmail.com">nayejin259@gmail.com</a></p>
+    <p style="margin-top:8px; font-size:13px; color:#9333EA;">보석 컬러링 · 개발자 나예진</p>
   </div>
 
 </body>

@@ -1,8 +1,8 @@
-import { View } from 'react-native';
+import React from 'react';
 
-export const BANNER_ID = 'test';
+export const BANNER_ID    = '';
 export const BannerAdSize = { BANNER: 'BANNER' };
-export const BannerAd = View;
+export const BannerAd = (_props: any) => null;
 
 export function useInterstitialAd() {
   return { show: () => {}, loaded: false };

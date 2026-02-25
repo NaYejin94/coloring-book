@@ -187,10 +187,14 @@ export function useSound() {
       try {
         await AudioLib.setAudioModeAsync({ playsInSilentModeIOS: true });
 
+        // WAV 생성 + 로드를 짧은 지연으로 분산 (메모리 크래시 방지)
+        await new Promise(r => setTimeout(r, 300));
+
         // 각 색상 번호 크리스탈 사운드 로드
         const entries = Object.entries(NOTE_FREQ) as [string, number][];
         for (const [numStr, freq] of entries) {
           if (cancelled) return;
+          await new Promise(r => setTimeout(r, 30)); // 30ms 간격으로 분산
           const uri = generateCrystalPingWav(freq);
           const { sound } = await AudioLib.Sound.createAsync({ uri });
           soundsRef.current[Number(numStr)] = sound;
@@ -198,12 +202,14 @@ export function useSound() {
 
         // 완성 아르페지오 로드
         if (!cancelled) {
+          await new Promise(r => setTimeout(r, 30));
           const { sound } = await AudioLib.Sound.createAsync({ uri: generateCompleteWav() });
           completeRef.current = sound;
         }
 
         // 선택 클릭음 로드
         if (!cancelled) {
+          await new Promise(r => setTimeout(r, 30));
           const { sound } = await AudioLib.Sound.createAsync({ uri: generateSelectClickWav() });
           selectRef.current = sound;
           readyRef.current = true;
