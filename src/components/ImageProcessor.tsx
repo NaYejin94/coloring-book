@@ -232,7 +232,7 @@ const ImageProcessor = forwardRef<ImageProcessorRef>((_, ref) => {
             pendingRef.current.delete(requestId);
             reject(new Error('Processing timeout'));
           }
-        }, 30000);
+        }, 90000);
       });
     },
   }));

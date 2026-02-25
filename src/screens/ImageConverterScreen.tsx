@@ -16,8 +16,8 @@ const STATUS_BAR_HEIGHT = Platform.OS === 'android' ? (StatusBar.currentHeight ?
 const { width } = Dimensions.get('window');
 const PREVIEW_SIZE = width - 80;
 
-const GRID_OPTIONS = [20, 25, 30] as const;
-const COLOR_OPTIONS = [3, 4, 5, 6, 7, 8, 9] as const;
+const GRID_OPTIONS = [20, 30, 40, 50, 60] as const;
+const COLOR_OPTIONS = [5, 7, 10, 12, 15, 20] as const;
 
 interface Props {
   onBack: () => void;
@@ -27,8 +27,8 @@ interface Props {
 export default function ImageConverterScreen({ onBack, onSaved }: Props) {
   const processorRef = useRef<ImageProcessorRef>(null);
 
-  const [gridSize,   setGridSize]   = useState<number>(20);
-  const [colorCount, setColorCount] = useState<number>(5);
+  const [gridSize,   setGridSize]   = useState<number>(40);
+  const [colorCount, setColorCount] = useState<number>(10);
   const [title,      setTitle]      = useState('');
   const [subtitle,   setSubtitle]   = useState('');
 

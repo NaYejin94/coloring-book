@@ -13,6 +13,7 @@ import { useAllProgress, PageProgress } from '../hooks/useProgress';
 import { useCustomPages } from '../hooks/useCustomPages';
 import { usePoints } from '../hooks/usePoints';
 import { useAttendance } from '../hooks/useAttendance';
+import { useBookmarks } from '../hooks/useBookmarks';
 import DailyModal from '../components/DailyModal';
 
 const STATUS_BAR_HEIGHT = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0;
@@ -87,8 +88,28 @@ export default function HomeScreen({ onSelectPage, refreshKey, navHeight }: Prop
   const { progressMap } = useAllProgress(refreshKey, allPages);
   const { totalPoints } = usePoints();
   const { checkedInToday } = useAttendance();
+  const { bookmarks, toggleBookmark, isBookmarked } = useBookmarks();
   const [dailyVisible, setDailyVisible] = useState(false);
   const [activeCat, setActiveCat] = useState(0);
+
+  const filteredPages = useMemo(() => {
+    switch (activeCat) {
+      case 1: // 인기: 진행 중 + 완성
+        return allPages.filter(p => {
+          const s = progressMap[p.id]?.status;
+          return s === 'in_progress' || s === 'completed';
+        });
+      case 2: // 신규: 미시작
+        return allPages.filter(p => {
+          const s = progressMap[p.id]?.status;
+          return !s || s === 'unstarted';
+        });
+      case 3: // 북마크
+        return allPages.filter(p => bookmarks.has(p.id));
+      default: // 전체
+        return allPages;
+    }
+  }, [activeCat, allPages, progressMap, bookmarks]);
 
   useEffect(() => {
     if (!checkedInToday) {
@@ -101,6 +122,7 @@ export default function HomeScreen({ onSelectPage, refreshKey, navHeight }: Prop
     const progress = progressMap[item.id];
     const bgColor  = THUMB_BG_COLORS[index % THUMB_BG_COLORS.length];
     const pct      = progress?.percentage ?? 0;
+    const bookmarked = isBookmarked(item.id);
 
     return (
       <View style={styles.cardWrapper}>
@@ -122,7 +144,19 @@ export default function HomeScreen({ onSelectPage, refreshKey, navHeight }: Prop
           </View>
 
           <View style={styles.cardBody}>
-            <Text style={styles.cardTitle} numberOfLines={1}>{item.title}</Text>
+            <View style={styles.cardTitleRow}>
+              <Text style={styles.cardTitle} numberOfLines={1}>{item.title}</Text>
+              <TouchableOpacity
+                onPress={() => toggleBookmark(item.id)}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <MaterialCommunityIcons
+                  name={bookmarked ? 'heart' : 'heart-outline'}
+                  size={16}
+                  color={bookmarked ? '#EF4444' : '#CBD5E1'}
+                />
+              </TouchableOpacity>
+            </View>
             {/* 캐시 적립 */}
             <View style={styles.rewardRow}>
               <View style={styles.cashCircle}>
@@ -204,11 +238,15 @@ export default function HomeScreen({ onSelectPage, refreshKey, navHeight }: Prop
 
       {/* ── 섹션 헤더 ── */}
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>진행 중인 도안</Text>
-        <TouchableOpacity style={styles.seeAllBtn}>
-          <Text style={styles.seeAllText}>전체보기</Text>
-          <MaterialCommunityIcons name="chevron-right" size={14} color="#94A3B8" />
-        </TouchableOpacity>
+        <Text style={styles.sectionTitle}>
+          {['전체 도안', '인기 도안', '신규 도안', '북마크'][activeCat]}
+        </Text>
+        {activeCat !== 0 && (
+          <TouchableOpacity style={styles.seeAllBtn} onPress={() => setActiveCat(0)}>
+            <Text style={styles.seeAllText}>전체보기</Text>
+            <MaterialCommunityIcons name="chevron-right" size={14} color="#94A3B8" />
+          </TouchableOpacity>
+        )}
       </View>
     </>
   );
@@ -217,13 +255,25 @@ export default function HomeScreen({ onSelectPage, refreshKey, navHeight }: Prop
     <View style={[styles.container, { paddingTop: STATUS_BAR_HEIGHT }]}>
       <SafeAreaView style={styles.safe}>
         <FlatList
-          data={allPages}
+          data={filteredPages}
           keyExtractor={item => item.id}
           numColumns={2}
           renderItem={renderItem}
           ListHeaderComponent={ListHeader}
+          ListEmptyComponent={
+            <View style={styles.emptyBox}>
+              <MaterialCommunityIcons
+                name={activeCat === 3 ? 'heart-outline' : 'image-off-outline'}
+                size={40}
+                color="#CBD5E1"
+              />
+              <Text style={styles.emptyText}>
+                {activeCat === 3 ? '북마크한 도안이 없어요' : '도안이 없어요'}
+              </Text>
+            </View>
+          }
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: navHeight + 16 }}
-          columnWrapperStyle={{ gap: 16, marginBottom: 16 }}
+          columnWrapperStyle={filteredPages.length > 0 ? { gap: 16, marginBottom: 16 } : undefined}
           showsVerticalScrollIndicator={false}
         />
       </SafeAreaView>
@@ -455,11 +505,28 @@ const styles = StyleSheet.create({
     padding: 3,
   },
   cardBody: { paddingHorizontal: 4 },
+  cardTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+  },
   cardTitle: {
     color: '#0F172A',
     fontSize: 13,
     fontWeight: '800',
-    marginBottom: 4,
+    flex: 1,
+    marginRight: 4,
+  },
+  emptyBox: {
+    alignItems: 'center',
+    paddingTop: 60,
+    gap: 12,
+  },
+  emptyText: {
+    color: '#94A3B8',
+    fontSize: 14,
+    fontWeight: '600',
   },
   rewardRow: {
     flexDirection: 'row',
