@@ -47,7 +47,7 @@ function FramedArtwork({ page, progress }: { page: PageMeta; progress: PageProgr
           onPress={() => shareArtwork(captureRef, page.title)}
           style={styles.frameShareBtn}
         >
-          <MaterialCommunityIcons name="share-variant" size={14} color="#7C3AED" />
+          <MaterialCommunityIcons name="share-variant" size={14} color="#D946EF" />
         </TouchableOpacity>
       </View>
     </View>
@@ -87,7 +87,7 @@ export default function MyRoomScreen({ onSelectPage, navHeight }: Props) {
                 : '보석으로 채운 나만의 전시관'}
             </Text>
           </View>
-          <MaterialCommunityIcons name="image-frame" size={24} color="#7C3AED" />
+          <MaterialCommunityIcons name="image-frame" size={24} color="#D946EF" />
         </View>
 
         {!loading && completedPages.length === 0 ? (
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   frameShareBtn: {
-    backgroundColor: '#EDE9FE',
+    backgroundColor: '#FDF4FF',
     borderRadius: 10,
     padding: 4,
   },
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 48,
-    backgroundColor: '#EDE9FE',
+    backgroundColor: '#FDF4FF',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,

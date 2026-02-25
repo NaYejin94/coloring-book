@@ -41,7 +41,7 @@ export default function SettingsScreen({ onResetDone, navHeight }: Props) {
         {/* 헤더 */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>설정</Text>
-          <MaterialCommunityIcons name="cog" size={22} color="#7C3AED" />
+          <MaterialCommunityIcons name="cog" size={22} color="#D946EF" />
         </View>
 
         <ScrollView
@@ -62,11 +62,11 @@ export default function SettingsScreen({ onResetDone, navHeight }: Props) {
           {/* 효과음 */}
           <View style={styles.row}>
             <View style={styles.rowLeft}>
-              <View style={[styles.iconWrap, { backgroundColor: '#EDE9FE' }]}>
+              <View style={[styles.iconWrap, { backgroundColor: '#FDF4FF' }]}>
                 <MaterialCommunityIcons
                   name={settings.soundEnabled ? 'volume-high' : 'volume-off'}
                   size={20}
-                  color="#7C3AED"
+                  color="#D946EF"
                 />
               </View>
               <View style={styles.rowText}>
@@ -77,19 +77,19 @@ export default function SettingsScreen({ onResetDone, navHeight }: Props) {
             <Switch
               value={settings.soundEnabled}
               onValueChange={setSoundEnabled}
-              trackColor={{ false: '#E2E8F0', true: '#C4B5FD' }}
-              thumbColor={settings.soundEnabled ? '#7C3AED' : '#fff'}
+              trackColor={{ false: '#E2E8F0', true: '#F0ABFC' }}
+              thumbColor={settings.soundEnabled ? '#D946EF' : '#fff'}
             />
           </View>
 
           {/* 진동 */}
           <View style={styles.row}>
             <View style={styles.rowLeft}>
-              <View style={[styles.iconWrap, { backgroundColor: '#EDE9FE' }]}>
+              <View style={[styles.iconWrap, { backgroundColor: '#FDF4FF' }]}>
                 <MaterialCommunityIcons
                   name={settings.vibrationEnabled ? 'vibrate' : 'vibrate-off'}
                   size={20}
-                  color="#7C3AED"
+                  color="#D946EF"
                 />
               </View>
               <View style={styles.rowText}>
@@ -100,8 +100,8 @@ export default function SettingsScreen({ onResetDone, navHeight }: Props) {
             <Switch
               value={settings.vibrationEnabled}
               onValueChange={setVibrationEnabled}
-              trackColor={{ false: '#E2E8F0', true: '#C4B5FD' }}
-              thumbColor={settings.vibrationEnabled ? '#7C3AED' : '#fff'}
+              trackColor={{ false: '#E2E8F0', true: '#F0ABFC' }}
+              thumbColor={settings.vibrationEnabled ? '#D946EF' : '#fff'}
             />
           </View>
 
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#EDE9FE',
+    backgroundColor: '#FDF4FF',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,

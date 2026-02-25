@@ -55,7 +55,7 @@ export default function PointsScreen({ navHeight }: Props) {
         {/* 헤더 */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>캐시 교환소</Text>
-          <MaterialCommunityIcons name="gift-outline" size={22} color="#7C3AED" />
+          <MaterialCommunityIcons name="gift-outline" size={22} color="#D946EF" />
         </View>
 
         <ScrollView
@@ -64,7 +64,7 @@ export default function PointsScreen({ navHeight }: Props) {
         >
           {/* 보유 캐시 카드 */}
           <LinearGradient
-            colors={['#7C3AED', '#A855F7']}
+            colors={['#D946EF', '#C026D3']}
             style={styles.cashCard}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   exchangeBtn: {
-    backgroundColor: '#7C3AED',
+    backgroundColor: '#D946EF',
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 14,

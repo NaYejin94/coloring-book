@@ -102,7 +102,7 @@ export default function HomeScreen({ onSelectPage, refreshKey, navHeight }: Prop
             <Thumbnail item={item} progress={progress} />
             {progress?.status === 'completed' && (
               <View style={styles.completeBadge}>
-                <MaterialCommunityIcons name="check-decagram" size={20} color="#7C3AED" />
+                <MaterialCommunityIcons name="check-decagram" size={20} color="#D946EF" />
               </View>
             )}
           </View>
@@ -163,7 +163,7 @@ export default function HomeScreen({ onSelectPage, refreshKey, navHeight }: Prop
 
         {/* 이벤트 배너 */}
         <LinearGradient
-          colors={['#7C3AED', '#A855F7']}
+          colors={['#D946EF', '#C026D3']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={styles.banner}
@@ -320,8 +320,8 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   categoryChipActive: {
-    backgroundColor: '#7C3AED',
-    borderColor: '#7C3AED',
+    backgroundColor: '#D946EF',
+    borderColor: '#D946EF',
   },
   categoryChipText: {
     fontSize: 13,
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 4,
     right: 4,
-    backgroundColor: '#EDE9FE',
+    backgroundColor: '#FDF4FF',
     borderRadius: 12,
     padding: 2,
   },
@@ -388,17 +388,17 @@ const styles = StyleSheet.create({
   miniProgressBar: {
     flex: 1,
     height: 5,
-    backgroundColor: '#EDE9FE',
+    backgroundColor: '#FDF4FF',
     borderRadius: 3,
     overflow: 'hidden',
   },
   miniProgressFill: {
     height: '100%',
-    backgroundColor: '#7C3AED',
+    backgroundColor: '#D946EF',
     borderRadius: 3,
   },
   progressLabel: {
-    color: '#7C3AED',
+    color: '#D946EF',
     fontSize: 11,
     fontWeight: '700',
   },

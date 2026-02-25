@@ -14,8 +14,8 @@ type Overlay =
   | { name: 'coloring'; pageId: string }
   | { name: 'converter' };
 
-// Bottom nav 총 높이 (bar 60 + iOS 하단 여백 24)
-export const NAV_H = Platform.OS === 'ios' ? 84 : 60;
+// Bottom nav 총 높이 (bar 66 + iOS 하단 여백 26)
+export const NAV_H = Platform.OS === 'ios' ? 92 : 66;
 
 export default function App() {
   return (
@@ -145,7 +145,7 @@ function TabItem({
       <MaterialCommunityIcons
         name={(active ? activeIcon : icon) as any}
         size={24}
-        color={active ? '#7C3AED' : '#94A3B8'}
+        color={active ? '#D946EF' : '#94A3B8'}
       />
       <Text style={[navStyles.tabLabel, active && navStyles.tabLabelActive]}>
         {label}
@@ -163,7 +163,7 @@ const navStyles = StyleSheet.create({
     backgroundColor: '#fff',
     borderTopWidth: 1,
     borderTopColor: 'rgba(0,0,0,0.06)',
-    paddingBottom: Platform.OS === 'ios' ? 24 : 0,
+    paddingBottom: Platform.OS === 'ios' ? 26 : 0,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -2 },
     shadowOpacity: 0.06,
@@ -173,33 +173,33 @@ const navStyles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 60,
+    height: 66,
     paddingHorizontal: 4,
   },
   tabBtn: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 6,
-    gap: 3,
+    paddingVertical: 10,
+    gap: 4,
   },
   tabLabel: {
-    fontSize: 10,
+    fontSize: 11,
     color: '#94A3B8',
     fontWeight: '500',
   },
   tabLabelActive: {
-    color: '#7C3AED',
+    color: '#D946EF',
     fontWeight: '700',
   },
   fab: {
     width: 54,
     height: 54,
     borderRadius: 27,
-    backgroundColor: '#7C3AED',
+    backgroundColor: '#D946EF',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#7C3AED',
+    shadowColor: '#D946EF',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.45,
     shadowRadius: 10,

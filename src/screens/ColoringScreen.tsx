@@ -54,7 +54,7 @@ export default function ColoringScreen({ pageId, onBack }: Props) {
   if (!page) {
     return (
       <View style={{ flex: 1, backgroundColor: '#F8F9FD', justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#7C3AED" />
+        <ActivityIndicator size="large" color="#D946EF" />
       </View>
     );
   }
@@ -453,14 +453,14 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
             style={[styles.itemBtn, hintNum !== null && styles.itemBtnActive]}
             onPress={handleMagnifier}
           >
-            <MaterialCommunityIcons name="magnify" size={20} color={hintNum !== null ? '#7C3AED' : '#64748B'} />
+            <MaterialCommunityIcons name="magnify" size={20} color={hintNum !== null ? '#D946EF' : '#64748B'} />
             <Text style={[styles.itemLabel, hintNum !== null && styles.itemLabelActive]}>돋보기</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.itemBtn, itemMode === 'bucket' && styles.itemBtnActive]}
             onPress={handleBucket}
           >
-            <MaterialCommunityIcons name="bucket" size={20} color={itemMode === 'bucket' ? '#7C3AED' : '#64748B'} />
+            <MaterialCommunityIcons name="bucket" size={20} color={itemMode === 'bucket' ? '#D946EF' : '#64748B'} />
             <Text style={[styles.itemLabel, itemMode === 'bucket' && styles.itemLabelActive]}>페인트통</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.itemBtn} onPress={handleWand}>
@@ -530,19 +530,19 @@ const styles = StyleSheet.create({
   headerRight: { flexDirection: 'row', alignItems: 'center' },
   headerTitle: { color: '#1E293B', fontSize: 17, fontWeight: '700', flex: 1, textAlign: 'center' },
   zoomText: {
-    color: '#7C3AED',
+    color: '#D946EF',
     fontSize: 13,
     fontWeight: '700',
     borderWidth: 1.5,
-    borderColor: '#7C3AED',
+    borderColor: '#D946EF',
     borderRadius: 8,
     paddingHorizontal: 7,
     paddingVertical: 2,
   },
   progressRow: { paddingHorizontal: 16, marginVertical: 8, gap: 5 },
   progressText: { color: '#94A3B8', fontSize: 11, textAlign: 'right', fontWeight: '500' },
-  progressBar:  { height: 6, backgroundColor: '#EDE9FE', borderRadius: 3, overflow: 'hidden' },
-  progressFill: { height: '100%', backgroundColor: '#7C3AED', borderRadius: 3 },
+  progressBar:  { height: 6, backgroundColor: '#FDF4FF', borderRadius: 3, overflow: 'hidden' },
+  progressFill: { height: '100%', backgroundColor: '#D946EF', borderRadius: 3 },
   zoomHint: {
     color: '#94A3B8',
     fontSize: 11,
@@ -584,9 +584,9 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   itemBtnActive: {
-    backgroundColor: '#EDE9FE',
+    backgroundColor: '#FDF4FF',
     borderWidth: 1.5,
-    borderColor: '#7C3AED',
+    borderColor: '#D946EF',
   },
   itemLabel: {
     color: '#64748B',
@@ -594,7 +594,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   itemLabelActive: {
-    color: '#7C3AED',
+    color: '#D946EF',
   },
   itemAdHint: {
     color: '#CBD5E1',
