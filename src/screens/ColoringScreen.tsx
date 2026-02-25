@@ -358,120 +358,118 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
   const filledCount = Object.keys(filledCells).length;
   const progress    = totalCells > 0 ? filledCount / totalCells : 0;
 
-  // 애니메이션 프로그레스 바
-  const progressAnim = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.spring(progressAnim, {
-      toValue: progress,
-      tension: 40,
-      friction: 12,
-      useNativeDriver: false,
-    }).start();
-  }, [progress]);
 
   return (
     <View style={styles.container}>
       <SafeAreaView style={[styles.safe, { paddingTop: STATUS_BAR_HEIGHT }]}>
 
-        {/* 헤더 */}
+        {/* ── 헤더 (목업 GameScreen 스타일) ── */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => { showAd(); onBack(); }} style={styles.headerBtn}>
-            <MaterialCommunityIcons name="arrow-left" size={22} color="#1E293B" />
+          <TouchableOpacity onPress={() => { showAd(); onBack(); }} style={styles.headerIconBtn}>
+            <MaterialCommunityIcons name="chevron-left" size={22} color="#1E293B" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>{page.title}</Text>
-          <View style={styles.headerRight}>
-            <TouchableOpacity onPress={cycleZoom} style={styles.headerBtn}>
-              <Text style={styles.zoomText}>{zoomLevel}x</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => setSampleVisible(true)} style={styles.headerBtn}>
-              <MaterialCommunityIcons name="palette" size={22} color="#64748B" />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => setGuideVisible(true)} style={styles.headerBtn}>
-              <MaterialCommunityIcons name="help-circle-outline" size={22} color="#64748B" />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={handleReset} style={styles.headerBtn}>
-              <MaterialCommunityIcons name="refresh" size={22} color="#64748B" />
-            </TouchableOpacity>
+
+          <View style={styles.headerCenter}>
+            <Text style={styles.headerTitle} numberOfLines={1}>{page.title}</Text>
+            <View style={styles.headerSubRow}>
+              <Text style={styles.headerSub}>{Math.round(progress * 100)}% 완료</Text>
+              <View style={styles.headerDot} />
+              <Text style={styles.headerSub}>{totalCells - filledCount}개 남음</Text>
+            </View>
           </View>
+
+          <TouchableOpacity onPress={() => setSampleVisible(true)} style={styles.headerIconBtn}>
+            <MaterialCommunityIcons name="dots-vertical" size={22} color="#64748B" />
+          </TouchableOpacity>
         </View>
 
-        {/* 진행도 */}
-        <View style={styles.progressRow}>
-          <Text style={styles.progressText}>{filledCount} / {totalCells} 보석 완성</Text>
-          <View style={styles.progressBar}>
-            <Animated.View style={[styles.progressFill, {
-              width: progressAnim.interpolate({
-                inputRange: [0, 1],
-                outputRange: ['0%', '100%'],
-              }),
-            }]} />
-          </View>
+        {/* ── 줌 + 기타 버튼 (작게) ── */}
+        <View style={styles.subBar}>
+          <TouchableOpacity onPress={cycleZoom} style={styles.subBarBtn}>
+            <MaterialCommunityIcons name="magnify-plus-outline" size={16} color="#64748B" />
+            <Text style={styles.subBarText}>{zoomLevel}x</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => setGuideVisible(true)} style={styles.subBarBtn}>
+            <MaterialCommunityIcons name="help-circle-outline" size={16} color="#64748B" />
+            <Text style={styles.subBarText}>도움말</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleReset} style={styles.subBarBtn}>
+            <MaterialCommunityIcons name="refresh" size={16} color="#64748B" />
+            <Text style={styles.subBarText}>초기화</Text>
+          </TouchableOpacity>
+          {zoomLevel > 1 && (
+            <Text style={styles.zoomHint}>
+              {selectedNum === null ? '✋ 스크롤 모드' : '🎨 색칠 모드'}
+            </Text>
+          )}
         </View>
 
-        {/* 줌 힌트 */}
-        {zoomLevel > 1 && selectedNum === null && (
-          <Text style={styles.zoomHint}>✋ 손가락으로 스크롤 가능 | 색상 선택 시 색칠 모드</Text>
-        )}
-        {zoomLevel > 1 && selectedNum !== null && (
-          <Text style={styles.zoomHint}>🎨 색칠 모드 — 색상 해제 시 스크롤 가능</Text>
-        )}
-
-        {/* 픽셀 그리드 */}
-        <View style={[styles.gridWrapper, { height: viewHeight }]}>
-          <ScrollView
-            horizontal
-            scrollEnabled={selectedNum === null}
-            showsHorizontalScrollIndicator={false}
-            style={{ flex: 1 }}
-            contentContainerStyle={{ flexGrow: 1 }}
-          >
+        {/* ── 픽셀 그리드 (목업: white 카드, rounded-[40px], border-12 white) ── */}
+        <View style={styles.canvasOuter}>
+          <View style={[styles.canvasInner, { height: viewHeight }]}>
             <ScrollView
+              horizontal
               scrollEnabled={selectedNum === null}
-              showsVerticalScrollIndicator={false}
-              nestedScrollEnabled
+              showsHorizontalScrollIndicator={false}
               style={{ flex: 1 }}
               contentContainerStyle={{ flexGrow: 1 }}
             >
-              <View style={{ width: svgWidth, height: svgHeight }}>
-                <PixelGrid
-                  grid={grid}
-                  numberColors={numberColors}
-                  filledCells={filledCells}
-                  cellSize={cellSize}
-                  selectedNum={selectedNum}
-                  hintNum={hintNum}
-                />
-                <View style={StyleSheet.absoluteFill} {...panResponder.panHandlers} />
-              </View>
+              <ScrollView
+                scrollEnabled={selectedNum === null}
+                showsVerticalScrollIndicator={false}
+                nestedScrollEnabled
+                style={{ flex: 1 }}
+                contentContainerStyle={{ flexGrow: 1 }}
+              >
+                <View style={{ width: svgWidth, height: svgHeight }}>
+                  <PixelGrid
+                    grid={grid}
+                    numberColors={numberColors}
+                    filledCells={filledCells}
+                    cellSize={cellSize}
+                    selectedNum={selectedNum}
+                    hintNum={hintNum}
+                  />
+                  <View style={StyleSheet.absoluteFill} {...panResponder.panHandlers} />
+                </View>
+              </ScrollView>
             </ScrollView>
-          </ScrollView>
+          </View>
         </View>
 
-        {/* 아이템 바 */}
-        <View style={styles.itemBar}>
-          <TouchableOpacity
-            style={[styles.itemBtn, hintNum !== null && styles.itemBtnActive]}
-            onPress={handleMagnifier}
-          >
-            <MaterialCommunityIcons name="magnify" size={20} color={hintNum !== null ? '#D946EF' : '#64748B'} />
-            <Text style={[styles.itemLabel, hintNum !== null && styles.itemLabelActive]}>돋보기</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.itemBtn, itemMode === 'bucket' && styles.itemBtnActive]}
-            onPress={handleBucket}
-          >
-            <MaterialCommunityIcons name="bucket" size={20} color={itemMode === 'bucket' ? '#D946EF' : '#64748B'} />
-            <Text style={[styles.itemLabel, itemMode === 'bucket' && styles.itemLabelActive]}>페인트통</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.itemBtn} onPress={handleWand}>
-            <MaterialCommunityIcons name="auto-fix" size={20} color="#64748B" />
-            <Text style={styles.itemLabel}>마법지팡이</Text>
-          </TouchableOpacity>
-          <Text style={styles.itemAdHint}>📺 광고 보고 사용</Text>
-        </View>
+        {/* ── 툴 버튼 (목업: w-14 h-14 = 56px, white, rounded-2xl, 3개 중앙 정렬) ── */}
+        <View style={styles.toolRow}>
+          <View style={styles.toolItem}>
+            <TouchableOpacity
+              style={[styles.toolBtn, hintNum !== null && styles.toolBtnActive]}
+              onPress={handleMagnifier}
+            >
+              <MaterialCommunityIcons name="magnify" size={22} color={hintNum !== null ? '#9333EA' : '#475569'} />
+            </TouchableOpacity>
+            <Text style={styles.toolLabel}>힌트</Text>
+          </View>
 
-        {/* 색상 선택기 */}
-        <View style={styles.selectorContainer}>
+          <View style={styles.toolItem}>
+            <TouchableOpacity
+              style={[styles.toolBtn, itemMode === 'bucket' && styles.toolBtnActive]}
+              onPress={handleBucket}
+            >
+              <MaterialCommunityIcons name="bucket" size={22} color={itemMode === 'bucket' ? '#9333EA' : '#475569'} />
+            </TouchableOpacity>
+            <Text style={styles.toolLabel}>채우기</Text>
+          </View>
+
+          <View style={styles.toolItem}>
+            <TouchableOpacity style={styles.toolBtn} onPress={handleWand}>
+              <MaterialCommunityIcons name="auto-fix" size={22} color="#475569" />
+            </TouchableOpacity>
+            <Text style={styles.toolLabel}>자동</Text>
+          </View>
+        </View>
+        <Text style={styles.toolAdHint}>📺 광고 보고 사용</Text>
+
+        {/* ── 팔레트 시트 (목업: white, rounded-t-[40px]) ── */}
+        <View style={styles.paletteSheet}>
           <ColorSelector
             numberColors={numberColors}
             grid={grid}
@@ -479,11 +477,10 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
             selectedNum={selectedNum}
             onSelect={num => { playSelect(); setSelectedNum(prev => prev === num ? null : num); }}
           />
-        </View>
-
-        {/* 배너 광고 */}
-        <View style={styles.banner}>
-          <BannerAd unitId={BANNER_ID} size={BannerAdSize.BANNER} />
+          {/* 배너 광고 */}
+          <View style={styles.banner}>
+            <BannerAd unitId={BANNER_ID} size={BannerAdSize.BANNER} />
+          </View>
         </View>
 
       </SafeAreaView>
@@ -514,101 +511,145 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FD' },
+  container: { flex: 1, backgroundColor: '#F4F6FB' },
   safe:      { flex: 1 },
+
+  // 헤더 (목업 GameScreen 스타일)
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0,0,0,0.06)',
-  },
-  headerBtn:   { padding: 6 },
-  headerRight: { flexDirection: 'row', alignItems: 'center' },
-  headerTitle: { color: '#1E293B', fontSize: 17, fontWeight: '700', flex: 1, textAlign: 'center' },
-  zoomText: {
-    color: '#D946EF',
-    fontSize: 13,
-    fontWeight: '700',
-    borderWidth: 1.5,
-    borderColor: '#D946EF',
-    borderRadius: 8,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-  },
-  progressRow: { paddingHorizontal: 16, marginVertical: 8, gap: 5 },
-  progressText: { color: '#94A3B8', fontSize: 11, textAlign: 'right', fontWeight: '500' },
-  progressBar:  { height: 6, backgroundColor: '#FDF4FF', borderRadius: 3, overflow: 'hidden' },
-  progressFill: { height: '100%', backgroundColor: '#D946EF', borderRadius: 3 },
-  zoomHint: {
-    color: '#94A3B8',
-    fontSize: 11,
-    textAlign: 'center',
-    marginBottom: 4,
-  },
-  gridWrapper: {
-    alignSelf: 'center',
-    width: SVG_SIZE,
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  itemBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginHorizontal: 12,
-    marginTop: 8,
-    gap: 6,
-  },
-  itemBtn: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 8,
-    borderRadius: 14,
-    gap: 3,
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderBottomColor: 'rgba(0,0,0,0.04)',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
-    shadowRadius: 2,
-    elevation: 1,
+    shadowRadius: 4,
+    elevation: 2,
   },
-  itemBtnActive: {
-    backgroundColor: '#FDF4FF',
-    borderWidth: 1.5,
-    borderColor: '#D946EF',
+  headerIconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: '#F8FAFC',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  itemLabel: {
-    color: '#64748B',
-    fontSize: 10,
-    fontWeight: '600',
+  headerCenter: { flex: 1, alignItems: 'center' },
+  headerTitle:  { color: '#1E293B', fontSize: 15, fontWeight: '800' },
+  headerSubRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  headerSub:    { color: '#9333EA', fontSize: 10, fontWeight: '800' },
+  headerDot:    { width: 3, height: 3, borderRadius: 2, backgroundColor: '#D8B4FE' },
+
+  // 서브 바
+  subBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    gap: 8,
+    backgroundColor: '#F8FAFC',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(0,0,0,0.03)',
   },
-  itemLabelActive: {
-    color: '#D946EF',
-  },
-  itemAdHint: {
-    color: '#CBD5E1',
-    fontSize: 8,
-    textAlign: 'center',
-    marginTop: 2,
-  },
-  selectorContainer: {
-    marginTop: 8,
+  subBarBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
     backgroundColor: '#fff',
-    marginHorizontal: 12,
-    borderRadius: 16,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
-  banner: { alignItems: 'center', marginTop: 8 },
+  subBarText: { color: '#64748B', fontSize: 11, fontWeight: '600' },
+  zoomHint:   { color: '#94A3B8', fontSize: 10, marginLeft: 'auto' as any },
+
+  // 캔버스 (목업: border-12 white, rounded-[40px])
+  canvasOuter: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+  },
+  canvasInner: {
+    width: SVG_SIZE,
+    backgroundColor: '#fff',
+    borderRadius: 32,
+    borderWidth: 10,
+    borderColor: '#fff',
+    overflow: 'hidden',
+    shadowColor: '#64748B',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    elevation: 8,
+  },
+
+  // 툴 버튼 (목업: w-14 h-14 = 56px, white, rounded-2xl)
+  toolRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 24,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+  },
+  toolItem: {
+    alignItems: 'center',
+    gap: 6,
+  },
+  toolBtn: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  toolBtnActive: {
+    backgroundColor: '#F3E8FF',
+    borderColor: '#9333EA',
+  },
+  toolLabel: {
+    color: '#64748B',
+    fontSize: 10,
+    fontWeight: '700',
+    marginTop: 6,
+  },
+  toolAdHint: {
+    color: '#CBD5E1',
+    fontSize: 9,
+    textAlign: 'center',
+    marginTop: -4,
+    marginBottom: 4,
+  },
+
+  // 팔레트 시트 (목업: white, rounded-t-[40px])
+  paletteSheet: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    paddingTop: 16,
+    paddingBottom: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -8 },
+    shadowOpacity: 0.05,
+    shadowRadius: 20,
+    elevation: 12,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(0,0,0,0.04)',
+  },
+  banner: { alignItems: 'center', paddingVertical: 4 },
 });

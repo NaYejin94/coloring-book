@@ -17,10 +17,12 @@ import DailyModal from '../components/DailyModal';
 
 const STATUS_BAR_HEIGHT = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0;
 const { width } = Dimensions.get('window');
-const CARD_SIZE  = (width - 48) / 2;
-const THUMB_SIZE = CARD_SIZE - 24;
+// 목업과 동일: px-5(20px) 양쪽 + gap-4(16px) = 56px
+const CARD_SIZE  = (width - 56) / 2;
+const THUMB_SIZE = CARD_SIZE - 20; // 카드 내부 패딩 10px 양쪽
 
-const CATEGORIES = ['전체', '동물', '풍경', '패턴', '캐릭터'];
+// 카드 썸네일 배경색 (목업처럼 각 카드마다 다른 색)
+const THUMB_BG_COLORS = ['#FFF7ED', '#FDF2F8', '#EFF6FF', '#F0FDF4', '#FFFBEB', '#F5F3FF'];
 
 interface Props {
   onSelectPage: (pageId: string) => void;
@@ -28,7 +30,7 @@ interface Props {
   navHeight: number;
 }
 
-function Thumbnail({ item, progress }: { item: PageMeta; progress?: PageProgress }) {
+function Thumbnail({ item, progress, bgColor }: { item: PageMeta; progress?: PageProgress; bgColor: string }) {
   const cols     = item.grid[0]?.length ?? 1;
   const cellSize = THUMB_SIZE / cols;
 
@@ -47,25 +49,22 @@ function Thumbnail({ item, progress }: { item: PageMeta; progress?: PageProgress
   const displayMode = (!progress || progress.status === 'unstarted') ? 'grayscale' as const : 'normal' as const;
 
   return (
-    <PixelGrid
-      grid={item.grid}
-      numberColors={item.numberColors}
-      filledCells={filledCells}
-      cellSize={cellSize}
-      displayMode={displayMode}
-    />
+    <View style={[styles.thumbBg, { backgroundColor: bgColor }]}>
+      <PixelGrid
+        grid={item.grid}
+        numberColors={item.numberColors}
+        filledCells={filledCells}
+        cellSize={cellSize}
+        displayMode={displayMode}
+      />
+    </View>
   );
 }
 
 function AnimatedCard({ children, onPress }: { children: React.ReactNode; onPress: () => void }) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
-  const onPressIn = useCallback(() => {
-    Animated.spring(scaleAnim, { toValue: 0.95, useNativeDriver: true, tension: 150, friction: 10 }).start();
-  }, []);
-  const onPressOut = useCallback(() => {
-    Animated.spring(scaleAnim, { toValue: 1, useNativeDriver: true, tension: 150, friction: 10 }).start();
-  }, []);
-
+  const onPressIn  = useCallback(() => Animated.spring(scaleAnim, { toValue: 0.97, useNativeDriver: true, tension: 150, friction: 10 }).start(), []);
+  const onPressOut = useCallback(() => Animated.spring(scaleAnim, { toValue: 1,    useNativeDriver: true, tension: 150, friction: 10 }).start(), []);
   return (
     <Pressable onPressIn={onPressIn} onPressOut={onPressOut} onPress={onPress} style={{ flex: 1 }}>
       <Animated.View style={[styles.card, { transform: [{ scale: scaleAnim }] }]}>
@@ -75,6 +74,13 @@ function AnimatedCard({ children, onPress }: { children: React.ReactNode; onPres
   );
 }
 
+const CATEGORIES = [
+  { label: '전체',   icon: 'view-grid-outline'  },
+  { label: '인기',   icon: 'fire'               },
+  { label: '신규',   icon: 'clock-outline'      },
+  { label: '북마크', icon: 'heart-outline'      },
+];
+
 export default function HomeScreen({ onSelectPage, refreshKey, navHeight }: Props) {
   const { customPages } = useCustomPages(refreshKey);
   const allPages = useMemo(() => [...PAGES, ...customPages], [customPages]);
@@ -82,9 +88,8 @@ export default function HomeScreen({ onSelectPage, refreshKey, navHeight }: Prop
   const { totalPoints } = usePoints();
   const { checkedInToday } = useAttendance();
   const [dailyVisible, setDailyVisible] = useState(false);
-  const [activeCategory, setActiveCategory] = useState('전체');
+  const [activeCat, setActiveCat] = useState(0);
 
-  // 앱 시작 시 미출석이면 자동 모달
   useEffect(() => {
     if (!checkedInToday) {
       const t = setTimeout(() => setDailyVisible(true), 800);
@@ -92,117 +97,133 @@ export default function HomeScreen({ onSelectPage, refreshKey, navHeight }: Prop
     }
   }, [checkedInToday]);
 
-  const renderItem = ({ item }: { item: PageMeta }) => {
+  const renderItem = ({ item, index }: { item: PageMeta; index: number }) => {
     const progress = progressMap[item.id];
+    const bgColor  = THUMB_BG_COLORS[index % THUMB_BG_COLORS.length];
+    const pct      = progress?.percentage ?? 0;
 
     return (
       <View style={styles.cardWrapper}>
         <AnimatedCard onPress={() => onSelectPage(item.id)}>
-          <View style={styles.thumb} pointerEvents="none">
-            <Thumbnail item={item} progress={progress} />
+          {/* 정사각형 썸네일 */}
+          <View style={styles.thumbWrap} pointerEvents="none">
+            <Thumbnail item={item} progress={progress} bgColor={bgColor} />
+            {/* 진행률 뱃지 */}
+            {pct > 0 && pct < 100 && (
+              <View style={styles.pctBadge}>
+                <Text style={styles.pctBadgeText}>{pct}%</Text>
+              </View>
+            )}
             {progress?.status === 'completed' && (
-              <View style={styles.completeBadge}>
-                <MaterialCommunityIcons name="check-decagram" size={20} color="#D946EF" />
+              <View style={styles.clearBadge}>
+                <MaterialCommunityIcons name="check-circle" size={14} color="#fff" />
               </View>
             )}
           </View>
-          <Text style={styles.cardTitle}>{item.title}</Text>
-          <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
 
-          {progress?.status === 'in_progress' && (
-            <View style={styles.progressSection}>
-              <View style={styles.miniProgressBar}>
-                <View style={[styles.miniProgressFill, { width: `${progress.percentage}%` as any }]} />
+          <View style={styles.cardBody}>
+            <Text style={styles.cardTitle} numberOfLines={1}>{item.title}</Text>
+            {/* 캐시 적립 */}
+            <View style={styles.rewardRow}>
+              <View style={styles.cashCircle}>
+                <Text style={styles.cashCircleText}>C</Text>
               </View>
-              <Text style={styles.progressLabel}>{progress.percentage}%</Text>
+              <Text style={styles.rewardText}>완성 시 캐시 적립</Text>
             </View>
-          )}
-          {progress?.status === 'completed' && (
-            <View style={styles.completedBadge}>
-              <Text style={styles.completedLabel}>CLEAR</Text>
+            {/* 진행바 */}
+            <View style={styles.miniBar}>
+              <View style={[styles.miniBarFill, { width: `${pct}%` as any }]} />
             </View>
-          )}
-          {(!progress || progress.status === 'unstarted') && (
-            <View style={styles.newBadge}>
-              <Text style={styles.newLabel}>NEW</Text>
-            </View>
-          )}
+          </View>
         </AnimatedCard>
       </View>
     );
   };
 
-  return (
-    <View style={[styles.container, { paddingTop: STATUS_BAR_HEIGHT }]}>
-      <SafeAreaView style={styles.safe}>
-        {/* 헤더 */}
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <Text style={styles.appName}>힐링다이아</Text>
-            <Text style={styles.appNameEmoji}>💎</Text>
-          </View>
-          <View style={styles.headerRight}>
-            {/* 보유 캐시 */}
-            <View style={styles.cashPill}>
-              <MaterialCommunityIcons name="diamond-stone" size={13} color="#D97706" />
-              <Text style={styles.cashPillText}>{totalPoints}C</Text>
-            </View>
-            {/* 출석체크 버튼 */}
-            <TouchableOpacity
-              onPress={() => setDailyVisible(true)}
-              style={styles.dailyBtn}
-            >
-              <MaterialCommunityIcons
-                name={checkedInToday ? 'calendar-check' : 'calendar-alert'}
-                size={20}
-                color={checkedInToday ? '#059669' : '#D97706'}
-              />
-            </TouchableOpacity>
-          </View>
+  const ListHeader = () => (
+    <>
+      {/* ── 스티키 헤더 ── */}
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.headerTag}>Healing Art-Tech</Text>
+          <Text style={styles.headerTitle}>힐링다이아</Text>
         </View>
+        <TouchableOpacity style={styles.cashPill} onPress={() => { /* points tab */ }}>
+          <View style={styles.cashCircleHeader}>
+            <Text style={styles.cashCircleHeaderText}>C</Text>
+          </View>
+          <Text style={styles.cashPillNum}>{totalPoints.toLocaleString()}</Text>
+          <MaterialCommunityIcons name="plus-circle-outline" size={14} color="#CBD5E1" />
+        </TouchableOpacity>
+      </View>
 
-        {/* 이벤트 배너 */}
+      {/* ── 이벤트 배너 ── */}
+      <View style={styles.bannerWrap}>
         <LinearGradient
-          colors={['#D946EF', '#C026D3']}
+          colors={['#A78BFA', '#60A5FA']}
           start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
+          end={{ x: 1, y: 1 }}
           style={styles.banner}
         >
           <View>
-            <Text style={styles.bannerTag}>🎉 이벤트</Text>
-            <Text style={styles.bannerTitle}>도안 완성하고 캐시 받기!</Text>
-            <Text style={styles.bannerSub}>출석체크 · 퀘스트 · 황금보석으로 캐시 적립</Text>
-          </View>
-          <MaterialCommunityIcons name="chevron-right" size={28} color="rgba(255,255,255,0.6)" />
-        </LinearGradient>
-
-        {/* 카테고리 필터 */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoryRow}
-          style={styles.categoryScroll}
-        >
-          {CATEGORIES.map(cat => (
-            <TouchableOpacity
-              key={cat}
-              style={[styles.categoryChip, activeCategory === cat && styles.categoryChipActive]}
-              onPress={() => setActiveCategory(cat)}
-            >
-              <Text style={[styles.categoryChipText, activeCategory === cat && styles.categoryChipTextActive]}>
-                {cat}
-              </Text>
+            <Text style={styles.bannerTag}>Weekly Special</Text>
+            <Text style={styles.bannerTitle}>{'보석으로 채우는\n나만의 힐링 아트'}</Text>
+            <TouchableOpacity style={styles.bannerBtn} onPress={() => setDailyVisible(true)}>
+              <Text style={styles.bannerBtnText}>출석 체크하기</Text>
+              <MaterialCommunityIcons name="chevron-right" size={14} color="#1E293B" />
             </TouchableOpacity>
-          ))}
-        </ScrollView>
+          </View>
+          <MaterialCommunityIcons
+            name="diamond-stone"
+            size={100}
+            color="rgba(255,255,255,0.12)"
+            style={styles.bannerDiamond}
+          />
+        </LinearGradient>
+      </View>
 
-        {/* 도안 그리드 */}
+      {/* ── 카테고리 4박스 ── */}
+      <View style={styles.catRow}>
+        {CATEGORIES.map((cat, i) => (
+          <TouchableOpacity
+            key={cat.label}
+            style={[styles.catBox, activeCat === i && styles.catBoxActive]}
+            onPress={() => setActiveCat(i)}
+          >
+            <MaterialCommunityIcons
+              name={cat.icon as any}
+              size={18}
+              color={activeCat === i ? '#9333EA' : '#94A3B8'}
+            />
+            <Text style={[styles.catLabel, activeCat === i && styles.catLabelActive]}>
+              {cat.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {/* ── 섹션 헤더 ── */}
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>진행 중인 도안</Text>
+        <TouchableOpacity style={styles.seeAllBtn}>
+          <Text style={styles.seeAllText}>전체보기</Text>
+          <MaterialCommunityIcons name="chevron-right" size={14} color="#94A3B8" />
+        </TouchableOpacity>
+      </View>
+    </>
+  );
+
+  return (
+    <View style={[styles.container, { paddingTop: STATUS_BAR_HEIGHT }]}>
+      <SafeAreaView style={styles.safe}>
         <FlatList
           data={allPages}
           keyExtractor={item => item.id}
           numColumns={2}
           renderItem={renderItem}
-          contentContainerStyle={[styles.list, { paddingBottom: navHeight + 16 }]}
+          ListHeaderComponent={ListHeader}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: navHeight + 16 }}
+          columnWrapperStyle={{ gap: 16, marginBottom: 16 }}
           showsVerticalScrollIndicator={false}
         />
       </SafeAreaView>
@@ -213,11 +234,8 @@ export default function HomeScreen({ onSelectPage, refreshKey, navHeight }: Prop
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F8F9FD',
-  },
-  safe: { flex: 1 },
+  container: { flex: 1, backgroundColor: '#F8F9FD' },
+  safe:      { flex: 1 },
 
   // 헤더
   header: {
@@ -225,206 +243,257 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingVertical: 14,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0,0,0,0.05)',
+    paddingTop: 16,
+    paddingBottom: 14,
+    backgroundColor: 'rgba(248,249,253,0.9)',
   },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  appName: {
-    fontSize: 22,
+  headerTag: {
+    fontSize: 10,
     fontWeight: '800',
-    color: '#1E293B',
+    color: '#9333EA',
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+    marginBottom: 2,
+  },
+  headerTitle: {
+    fontSize: 22,
+    fontWeight: '900',
+    color: '#0F172A',
     letterSpacing: -0.5,
-  },
-  appNameEmoji: {
-    fontSize: 20,
-  },
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
   },
   cashPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#FEF3C7',
+    gap: 6,
+    backgroundColor: '#fff',
     borderRadius: 20,
     paddingHorizontal: 12,
-    paddingVertical: 5,
+    paddingVertical: 8,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: '#E2E8F0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 2,
   },
-  cashPillText: {
-    color: '#D97706',
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  dailyBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#F1F5F9',
+  cashCircleHeader: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#FBBF24',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  cashCircleHeaderText: {
+    color: '#fff',
+    fontSize: 9,
+    fontWeight: '900',
+  },
+  cashPillNum: {
+    fontSize: 14,
+    fontWeight: '900',
+    color: '#1E293B',
+  },
 
-  // 이벤트 배너
-  banner: {
-    marginHorizontal: 16,
-    marginTop: 14,
+  // 배너
+  bannerWrap: {
+    paddingHorizontal: 20,
+    marginTop: 20,
     marginBottom: 4,
-    borderRadius: 16,
-    padding: 16,
+  },
+  banner: {
+    height: 176,
+    borderRadius: 24,
+    padding: 24,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    overflow: 'hidden',
   },
   bannerTag: {
-    color: 'rgba(255,255,255,0.85)',
-    fontSize: 11,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  bannerTitle: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '800',
-    marginBottom: 2,
-  },
-  bannerSub: {
-    color: 'rgba(255,255,255,0.75)',
-    fontSize: 11,
-  },
-
-  // 카테고리 필터
-  categoryScroll: {
-    marginTop: 14,
-  },
-  categoryRow: {
-    paddingHorizontal: 16,
-    gap: 8,
-    paddingBottom: 4,
-  },
-  categoryChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 7,
-    borderRadius: 20,
-    backgroundColor: '#fff',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-  },
-  categoryChipActive: {
-    backgroundColor: '#D946EF',
-    borderColor: '#D946EF',
-  },
-  categoryChipText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#64748B',
-  },
-  categoryChipTextActive: {
-    color: '#fff',
-  },
-
-  // 카드 그리드
-  list: {
-    paddingHorizontal: 10,
-    paddingTop: 12,
-  },
-  cardWrapper: {
-    flex: 1,
-    margin: 5,
-  },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    padding: 12,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
-    borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.04)',
-  },
-  thumb: {
-    borderRadius: 12,
-    overflow: 'hidden',
-    backgroundColor: '#F8F9FA',
-  },
-  completeBadge: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    backgroundColor: '#FDF4FF',
-    borderRadius: 12,
-    padding: 2,
-  },
-  cardTitle: {
-    color: '#1E293B',
-    fontSize: 14,
-    fontWeight: '700',
-    marginTop: 10,
-  },
-  cardSubtitle: {
-    color: '#94A3B8',
-    fontSize: 11,
-    marginTop: 2,
-  },
-  progressSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 8,
-    gap: 6,
-    width: '100%',
-  },
-  miniProgressBar: {
-    flex: 1,
-    height: 5,
-    backgroundColor: '#FDF4FF',
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
-  miniProgressFill: {
-    height: '100%',
-    backgroundColor: '#D946EF',
-    borderRadius: 3,
-  },
-  progressLabel: {
-    color: '#D946EF',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  completedBadge: {
-    marginTop: 8,
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 12,
-    paddingVertical: 3,
-    borderRadius: 20,
-  },
-  completedLabel: {
-    color: '#D97706',
+    color: 'rgba(255,255,255,0.8)',
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    marginBottom: 6,
   },
-  newBadge: {
-    marginTop: 8,
-    backgroundColor: '#DCFCE7',
-    paddingHorizontal: 12,
-    paddingVertical: 3,
+  bannerTitle: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: '900',
+    lineHeight: 26,
+    marginBottom: 16,
+  },
+  bannerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    alignSelf: 'flex-start',
+  },
+  bannerBtnText: {
+    color: '#1E293B',
+    fontSize: 12,
+    fontWeight: '900',
+  },
+  bannerDiamond: {
+    position: 'absolute',
+    right: -16,
+    bottom: -16,
+  },
+
+  // 카테고리
+  catRow: {
+    flexDirection: 'row',
+    paddingHorizontal: 20,
+    marginTop: 24,
+    gap: 10,
+    marginBottom: 4,
+  },
+  catBox: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 16,
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#fff',
+    borderWidth: 1.5,
+    borderColor: '#F1F5F9',
+  },
+  catBoxActive: {
+    borderColor: '#9333EA',
+    shadowColor: '#9333EA',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  catLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#94A3B8',
+  },
+  catLabelActive: {
+    color: '#7E22CE',
+  },
+
+  // 섹션 헤더
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    marginTop: 28,
+    marginBottom: 16,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '900',
+    color: '#0F172A',
+  },
+  seeAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  seeAllText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#94A3B8',
+  },
+
+  // 카드
+  cardWrapper: { flex: 1 },
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 28,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  thumbWrap: {
+    aspectRatio: 1,
     borderRadius: 20,
+    overflow: 'hidden',
+    marginBottom: 10,
   },
-  newLabel: {
-    color: '#16A34A',
-    fontSize: 10,
+  thumbBg: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pctBadge: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    borderRadius: 20,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  pctBadgeText: {
+    color: '#fff',
+    fontSize: 9,
     fontWeight: '800',
+  },
+  clearBadge: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    backgroundColor: '#9333EA',
+    borderRadius: 20,
+    padding: 3,
+  },
+  cardBody: { paddingHorizontal: 4 },
+  cardTitle: {
+    color: '#0F172A',
+    fontSize: 13,
+    fontWeight: '800',
+    marginBottom: 4,
+  },
+  rewardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 10,
+  },
+  cashCircle: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: '#FBBF24',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cashCircleText: {
+    color: '#fff',
+    fontSize: 7,
+    fontWeight: '900',
+  },
+  rewardText: {
+    color: '#94A3B8',
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  miniBar: {
+    height: 4,
+    backgroundColor: '#F1F5F9',
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  miniBarFill: {
+    height: '100%',
+    backgroundColor: '#9333EA',
+    borderRadius: 2,
   },
 });
