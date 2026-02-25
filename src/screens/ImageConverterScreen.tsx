@@ -159,19 +159,21 @@ export default function ImageConverterScreen({ onBack, onSaved }: Props) {
 
               <View style={styles.settingRow}>
                 <Text style={styles.settingLabel}>그리드 크기</Text>
-                <View style={styles.optionRow}>
-                  {GRID_OPTIONS.map(size => (
-                    <TouchableOpacity
-                      key={size}
-                      style={[styles.optionChip, gridSize === size && styles.optionChipActive]}
-                      onPress={() => setGridSize(size)}
-                    >
-                      <Text style={[styles.optionText, gridSize === size && styles.optionTextActive]}>
-                        {size}×{size}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  <View style={styles.optionRow}>
+                    {GRID_OPTIONS.map(size => (
+                      <TouchableOpacity
+                        key={size}
+                        style={[styles.optionChip, gridSize === size && styles.optionChipActive]}
+                        onPress={() => setGridSize(size)}
+                      >
+                        <Text style={[styles.optionText, gridSize === size && styles.optionTextActive]}>
+                          {size}×{size}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </ScrollView>
               </View>
 
               <View style={styles.divider} />

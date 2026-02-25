@@ -3,7 +3,6 @@ import {
   Modal, View, Text, TouchableOpacity,
   StyleSheet, ScrollView, Animated,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAttendance, STREAK_REWARDS } from '../hooks/useAttendance';
 import { useDailyQuests, QUEST_LIST } from '../hooks/useDailyQuests';
@@ -52,79 +51,98 @@ export default function DailyModal({ visible, onClose }: Props) {
     }
   };
 
-  const streak     = data?.streak ?? 0;
-  const rewardIdx  = (Math.max(streak - 1, 0)) % STREAK_REWARDS.length;
+  const streak      = data?.streak ?? 0;
+  const rewardIdx   = (Math.max(streak - 1, 0)) % STREAK_REWARDS.length;
   const todayReward = STREAK_REWARDS[rewardIdx];
 
-  // 7칸 달력: 현재 streak 기준
   const days = Array.from({ length: 7 }, (_, i) => {
-    const dayNum   = i + 1;
-    const reward   = STREAK_REWARDS[i];
-    const isPast   = streak >= dayNum;
-    const isToday  = streak % 7 === i + 1 || (streak > 0 && i === (streak - 1) % 7);
-    const isFuture = !isPast;
-    return { dayNum, reward, isPast, isToday, isFuture };
+    const dayNum  = i + 1;
+    const reward  = STREAK_REWARDS[i];
+    const isPast  = streak >= dayNum;
+    const isToday = streak > 0 && i === (streak - 1) % 7;
+    return { dayNum, reward, isPast, isToday };
   });
 
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View style={styles.overlay}>
-        <LinearGradient colors={['#1e1b4b', '#0f0c29']} style={styles.container}>
+        <View style={styles.container}>
+
+          {/* 헤더 */}
           <View style={styles.header}>
-            <Text style={styles.headerTitle}>📅 출석체크 & 일일 퀘스트</Text>
+            <View style={styles.headerLeft}>
+              <View style={styles.headerIconWrap}>
+                <MaterialCommunityIcons name="calendar-check" size={20} color="#9333EA" />
+              </View>
+              <Text style={styles.headerTitle}>출석체크 & 일일 퀘스트</Text>
+            </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <MaterialCommunityIcons name="close" size={22} color="rgba(255,255,255,0.7)" />
+              <MaterialCommunityIcons name="close" size={20} color="#94A3B8" />
             </TouchableOpacity>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false}>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
 
             {/* ── 출석체크 ── */}
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>🗓️ 출석체크</Text>
-              <Text style={styles.streakText}>
-                연속 출석 <Text style={styles.streakNum}>{streak}일</Text>
-              </Text>
+              <View style={styles.sectionTitleRow}>
+                <Text style={styles.sectionTitle}>출석체크</Text>
+                <View style={styles.streakBadge}>
+                  <MaterialCommunityIcons name="fire" size={12} color="#F97316" />
+                  <Text style={styles.streakBadgeText}>연속 {streak}일</Text>
+                </View>
+              </View>
 
               {/* 7일 달력 */}
               <View style={styles.calendarRow}>
                 {days.map((d, i) => (
-                  <View key={i} style={[styles.dayCell, d.isPast && styles.dayCellPast, d.isToday && styles.dayCellToday]}>
+                  <View
+                    key={i}
+                    style={[
+                      styles.dayCell,
+                      d.isPast  && styles.dayCellPast,
+                      d.isToday && styles.dayCellToday,
+                    ]}
+                  >
                     <Text style={[styles.dayNum, d.isPast && styles.dayNumPast]}>{d.dayNum}일</Text>
-                    <Text style={[styles.dayReward, d.isPast && styles.dayRewardPast]}>+{d.reward}C</Text>
-                    {d.isPast && (
-                      <MaterialCommunityIcons name="check-circle" size={14} color="#34d399" style={{ marginTop: 2 }} />
+                    <Text style={[styles.dayReward, d.isPast && styles.dayRewardPast]}>+{d.reward}</Text>
+                    {d.isPast ? (
+                      <MaterialCommunityIcons name="check-circle" size={13} color="#9333EA" />
+                    ) : (
+                      <MaterialCommunityIcons name="circle-outline" size={13} color="#E2E8F0" />
                     )}
                   </View>
                 ))}
               </View>
 
-              {/* 오늘 보상 표시 / 체크인 버튼 */}
+              {/* 체크인 버튼 / 완료 */}
               {checkInDone ? (
                 <View style={styles.checkedInBox}>
-                  <MaterialCommunityIcons name="check-decagram" size={20} color="#34d399" />
+                  <MaterialCommunityIcons name="check-decagram" size={18} color="#9333EA" />
                   <Text style={styles.checkedInText}>
-                    오늘 출석 완료!
-                    {checkInReward > 0 ? `  +${checkInReward}C 지급됨` : ''}
+                    오늘 출석 완료!{checkInReward > 0 ? `  +${checkInReward}C 지급됨` : ''}
                   </Text>
                 </View>
               ) : (
                 <TouchableOpacity style={styles.checkInBtn} onPress={handleCheckIn}>
-                  <Text style={styles.checkInBtnText}>✅ 출석 체크하기  +{todayReward}C</Text>
+                  <MaterialCommunityIcons name="calendar-check" size={18} color="#fff" />
+                  <Text style={styles.checkInBtnText}>출석 체크하기  +{todayReward}C</Text>
                 </TouchableOpacity>
               )}
             </View>
 
             {/* ── 일일 퀘스트 ── */}
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>📋 일일 퀘스트</Text>
-              <Text style={styles.questResetText}>매일 자정에 초기화돼요</Text>
+              <View style={styles.sectionTitleRow}>
+                <Text style={styles.sectionTitle}>일일 퀘스트</Text>
+                <Text style={styles.resetHint}>매일 자정 초기화</Text>
+              </View>
 
               {QUEST_LIST.map(quest => {
-                const curr    = progress[quest.id] ?? 0;
-                const done    = curr >= quest.target;
+                const curr      = progress[quest.id] ?? 0;
+                const done      = curr >= quest.target;
                 const isClaimed = claimed[quest.id] ?? false;
-                const pct     = Math.min((curr / quest.target) * 100, 100);
+                const pct       = Math.min((curr / quest.target) * 100, 100);
 
                 return (
                   <View key={quest.id} style={[styles.questCard, isClaimed && styles.questCardClaimed]}>
@@ -138,22 +156,19 @@ export default function DailyModal({ visible, onClose }: Props) {
                         <View style={styles.questProgressBar}>
                           <View style={[styles.questProgressFill, { width: `${pct}%` as any }]} />
                         </View>
-                        <Text style={styles.questProgressText}>
-                          {curr} / {quest.target}
-                        </Text>
+                        <Text style={styles.questProgressText}>{curr} / {quest.target}</Text>
                       </View>
                     </View>
 
                     {isClaimed ? (
                       <View style={styles.claimedBadge}>
+                        <MaterialCommunityIcons name="check" size={12} color="#9333EA" />
                         <Text style={styles.claimedText}>완료</Text>
                       </View>
                     ) : done ? (
-                      <TouchableOpacity
-                        style={styles.claimBtn}
-                        onPress={() => handleClaimQuest(quest.id)}
-                      >
-                        <Text style={styles.claimBtnText}>+{quest.reward}C{'\n'}수령</Text>
+                      <TouchableOpacity style={styles.claimBtn} onPress={() => handleClaimQuest(quest.id)}>
+                        <Text style={styles.claimBtnText}>+{quest.reward}C</Text>
+                        <Text style={styles.claimBtnSub}>수령</Text>
                       </TouchableOpacity>
                     ) : (
                       <View style={styles.rewardBadge}>
@@ -167,12 +182,15 @@ export default function DailyModal({ visible, onClose }: Props) {
 
             {/* 보유 캐시 */}
             <View style={styles.totalRow}>
-              <MaterialCommunityIcons name="diamond-stone" size={16} color="#fbbf24" />
-              <Text style={styles.totalText}>보유 캐시: {totalPoints}C</Text>
+              <View style={styles.cashCircle}>
+                <Text style={styles.cashCircleText}>C</Text>
+              </View>
+              <Text style={styles.totalText}>보유 캐시</Text>
+              <Text style={styles.totalNum}>{totalPoints.toLocaleString()}C</Text>
             </View>
 
           </ScrollView>
-        </LinearGradient>
+        </View>
       </View>
     </Modal>
   );
@@ -181,140 +199,183 @@ export default function DailyModal({ visible, onClose }: Props) {
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.8)',
+    backgroundColor: 'rgba(15,23,42,0.5)',
     justifyContent: 'center',
     padding: 20,
   },
   container: {
-    borderRadius: 24,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(167,139,250,0.3)',
+    backgroundColor: '#fff',
+    borderRadius: 28,
     maxHeight: '90%',
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 20 },
+    shadowOpacity: 0.15,
+    shadowRadius: 40,
+    elevation: 20,
   },
+
+  // 헤더
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  headerIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: '#F3E8FF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
-    color: '#fff',
-    fontSize: 17,
-    fontWeight: '700',
+    color: '#0F172A',
+    fontSize: 16,
+    fontWeight: '800',
   },
-  closeBtn: { padding: 4 },
+  closeBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    backgroundColor: '#F8FAFC',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 
-  section: {
-    marginBottom: 20,
+  scrollContent: { padding: 20, gap: 20 },
+
+  // 섹션
+  section: { gap: 12 },
+  sectionTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   sectionTitle: {
-    color: '#a78bfa',
+    color: '#0F172A',
     fontSize: 15,
+    fontWeight: '800',
+  },
+  streakBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: '#FFF7ED',
+    borderRadius: 20,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderWidth: 1,
+    borderColor: '#FED7AA',
+  },
+  streakBadgeText: {
+    color: '#F97316',
+    fontSize: 11,
     fontWeight: '700',
-    marginBottom: 10,
+  },
+  resetHint: {
+    color: '#94A3B8',
+    fontSize: 11,
+    fontWeight: '500',
   },
 
-  // 출석
-  streakText: {
-    color: 'rgba(255,255,255,0.7)',
-    fontSize: 13,
-    marginBottom: 10,
-  },
-  streakNum: {
-    color: '#fbbf24',
-    fontWeight: '700',
-  },
+  // 7일 달력
   calendarRow: {
     flexDirection: 'row',
-    gap: 4,
-    marginBottom: 14,
+    gap: 5,
   },
   dayCell: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: '#F8FAFC',
     borderRadius: 12,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    paddingVertical: 9,
+    gap: 3,
+    borderWidth: 1.5,
+    borderColor: '#F1F5F9',
   },
   dayCellPast: {
-    backgroundColor: 'rgba(52,211,153,0.12)',
-    borderColor: 'rgba(52,211,153,0.4)',
+    backgroundColor: '#F3E8FF',
+    borderColor: '#DDD6FE',
   },
   dayCellToday: {
-    borderColor: '#a78bfa',
+    borderColor: '#9333EA',
     borderWidth: 2,
-    backgroundColor: 'rgba(167,139,250,0.1)',
   },
   dayNum: {
-    color: 'rgba(255,255,255,0.4)',
-    fontSize: 9,
+    color: '#94A3B8',
+    fontSize: 8,
+    fontWeight: '700',
+  },
+  dayNumPast: { color: '#7E22CE' },
+  dayReward: {
+    color: '#CBD5E1',
+    fontSize: 8,
     fontWeight: '600',
   },
-  dayNumPast: { color: '#34d399' },
-  dayReward: {
-    color: 'rgba(255,255,255,0.3)',
-    fontSize: 9,
-    marginTop: 2,
-  },
-  dayRewardPast: { color: '#fbbf24' },
+  dayRewardPast: { color: '#9333EA' },
 
+  // 체크인
   checkedInBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(52,211,153,0.1)',
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: '#F3E8FF',
+    borderRadius: 14,
+    padding: 14,
     borderWidth: 1,
-    borderColor: 'rgba(52,211,153,0.3)',
+    borderColor: '#DDD6FE',
   },
   checkedInText: {
-    color: '#34d399',
+    color: '#7E22CE',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   checkInBtn: {
-    backgroundColor: '#7c3aed',
-    borderRadius: 18,
-    paddingVertical: 16,
+    flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: '#7c3aed',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.5,
-    shadowRadius: 10,
-    elevation: 8,
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#9333EA',
+    borderRadius: 16,
+    paddingVertical: 15,
+    shadowColor: '#9333EA',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
   },
   checkInBtnText: {
     color: '#fff',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '800',
-    letterSpacing: 0.5,
   },
 
   // 퀘스트
-  questResetText: {
-    color: 'rgba(255,255,255,0.35)',
-    fontSize: 11,
-    marginBottom: 10,
-    marginTop: -6,
-  },
   questCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: '#F8FAFC',
     borderRadius: 16,
     padding: 14,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderWidth: 1.5,
+    borderColor: '#F1F5F9',
     borderLeftWidth: 3,
-    borderLeftColor: '#7c3aed',
+    borderLeftColor: '#9333EA',
   },
   questCardClaimed: {
-    opacity: 0.5,
+    opacity: 0.55,
+    borderLeftColor: '#CBD5E1',
   },
   questLeft: {
     flex: 1,
@@ -322,41 +383,42 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  questIcon: { fontSize: 24 },
+  questIcon: { fontSize: 22 },
   questInfo: { flex: 1 },
   questTitle: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
-    marginBottom: 2,
+    color: '#0F172A',
+    fontSize: 13,
+    fontWeight: '700',
+    marginBottom: 1,
   },
   questTitleClaimed: {
     textDecorationLine: 'line-through',
-    color: 'rgba(255,255,255,0.4)',
+    color: '#94A3B8',
   },
   questDesc: {
-    color: 'rgba(255,255,255,0.45)',
+    color: '#94A3B8',
     fontSize: 11,
     marginBottom: 6,
   },
   questProgressBar: {
-    height: 5,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 3,
+    height: 4,
+    backgroundColor: '#E2E8F0',
+    borderRadius: 2,
     overflow: 'hidden',
     marginBottom: 3,
   },
   questProgressFill: {
     height: '100%',
-    backgroundColor: '#a78bfa',
-    borderRadius: 3,
+    backgroundColor: '#9333EA',
+    borderRadius: 2,
   },
   questProgressText: {
-    color: 'rgba(255,255,255,0.4)',
+    color: '#94A3B8',
     fontSize: 10,
+    fontWeight: '600',
   },
   claimBtn: {
-    backgroundColor: '#7c3aed',
+    backgroundColor: '#9333EA',
     borderRadius: 10,
     paddingVertical: 8,
     paddingHorizontal: 10,
@@ -366,47 +428,76 @@ const styles = StyleSheet.create({
   claimBtnText: {
     color: '#fff',
     fontSize: 12,
-    fontWeight: '700',
-    textAlign: 'center',
+    fontWeight: '800',
+  },
+  claimBtnSub: {
+    color: 'rgba(255,255,255,0.8)',
+    fontSize: 9,
+    fontWeight: '600',
   },
   claimedBadge: {
-    backgroundColor: 'rgba(52,211,153,0.15)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: '#F3E8FF',
     borderRadius: 10,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
+    paddingVertical: 7,
+    paddingHorizontal: 9,
     marginLeft: 8,
   },
   claimedText: {
-    color: '#34d399',
-    fontSize: 12,
-    fontWeight: '600',
+    color: '#9333EA',
+    fontSize: 11,
+    fontWeight: '700',
   },
   rewardBadge: {
-    backgroundColor: 'rgba(251,191,36,0.1)',
+    backgroundColor: '#FFFBEB',
     borderRadius: 10,
     paddingVertical: 8,
     paddingHorizontal: 10,
     marginLeft: 8,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
   },
   rewardBadgeText: {
-    color: '#fbbf24',
+    color: '#D97706',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 
+  // 하단 캐시
   totalRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#F8FAFC',
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
+  },
+  cashCircle: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#FBBF24',
+    alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.1)',
-    marginTop: 4,
+  },
+  cashCircleText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '900',
   },
   totalText: {
-    color: '#fbbf24',
-    fontSize: 14,
+    color: '#64748B',
+    fontSize: 13,
     fontWeight: '600',
+    flex: 1,
+  },
+  totalNum: {
+    color: '#0F172A',
+    fontSize: 15,
+    fontWeight: '900',
   },
 });
