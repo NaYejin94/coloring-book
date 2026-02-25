@@ -1,8 +1,8 @@
-import React, { useMemo, useRef, useCallback } from 'react';
+import React, { useMemo, useRef, useCallback, useState, useEffect } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity, Pressable, Animated,
   StyleSheet, Dimensions, SafeAreaView,
-  Platform, StatusBar,
+  Platform, StatusBar, ScrollView,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -11,18 +11,21 @@ import { PageMeta } from '../types';
 import PixelGrid from '../components/PixelGrid';
 import { useAllProgress, PageProgress } from '../hooks/useProgress';
 import { useCustomPages } from '../hooks/useCustomPages';
+import { usePoints } from '../hooks/usePoints';
+import { useAttendance } from '../hooks/useAttendance';
+import DailyModal from '../components/DailyModal';
 
 const STATUS_BAR_HEIGHT = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0;
 const { width } = Dimensions.get('window');
 const CARD_SIZE  = (width - 48) / 2;
 const THUMB_SIZE = CARD_SIZE - 24;
 
+const CATEGORIES = ['전체', '동물', '풍경', '패턴', '캐릭터'];
+
 interface Props {
   onSelectPage: (pageId: string) => void;
-  onGoToMyRoom: () => void;
-  onGoToConverter: () => void;
-  onGoToSettings: () => void;
   refreshKey?: number;
+  navHeight: number;
 }
 
 function Thumbnail({ item, progress }: { item: PageMeta; progress?: PageProgress }) {
@@ -72,10 +75,22 @@ function AnimatedCard({ children, onPress }: { children: React.ReactNode; onPres
   );
 }
 
-export default function HomeScreen({ onSelectPage, onGoToMyRoom, onGoToConverter, onGoToSettings, refreshKey }: Props) {
+export default function HomeScreen({ onSelectPage, refreshKey, navHeight }: Props) {
   const { customPages } = useCustomPages(refreshKey);
   const allPages = useMemo(() => [...PAGES, ...customPages], [customPages]);
   const { progressMap } = useAllProgress(refreshKey, allPages);
+  const { totalPoints } = usePoints();
+  const { checkedInToday } = useAttendance();
+  const [dailyVisible, setDailyVisible] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('전체');
+
+  // 앱 시작 시 미출석이면 자동 모달
+  useEffect(() => {
+    if (!checkedInToday) {
+      const t = setTimeout(() => setDailyVisible(true), 800);
+      return () => clearTimeout(t);
+    }
+  }, [checkedInToday]);
 
   const renderItem = ({ item }: { item: PageMeta }) => {
     const progress = progressMap[item.id];
@@ -87,7 +102,7 @@ export default function HomeScreen({ onSelectPage, onGoToMyRoom, onGoToConverter
             <Thumbnail item={item} progress={progress} />
             {progress?.status === 'completed' && (
               <View style={styles.completeBadge}>
-                <MaterialCommunityIcons name="check-decagram" size={22} color="#a78bfa" />
+                <MaterialCommunityIcons name="check-decagram" size={20} color="#7C3AED" />
               </View>
             )}
           </View>
@@ -103,10 +118,14 @@ export default function HomeScreen({ onSelectPage, onGoToMyRoom, onGoToConverter
             </View>
           )}
           {progress?.status === 'completed' && (
-            <Text style={styles.completedLabel}>CLEAR</Text>
+            <View style={styles.completedBadge}>
+              <Text style={styles.completedLabel}>CLEAR</Text>
+            </View>
           )}
           {(!progress || progress.status === 'unstarted') && (
-            <Text style={styles.newLabel}>NEW</Text>
+            <View style={styles.newBadge}>
+              <Text style={styles.newLabel}>NEW</Text>
+            </View>
           )}
         </AnimatedCard>
       </View>
@@ -114,171 +133,298 @@ export default function HomeScreen({ onSelectPage, onGoToMyRoom, onGoToConverter
   };
 
   return (
-    <LinearGradient colors={['#1a1a2e', '#16213e', '#0f3460']} style={styles.gradient}>
-      <SafeAreaView style={[styles.safe, { paddingTop: STATUS_BAR_HEIGHT }]}>
-        <View style={styles.headerRow}>
-          <TouchableOpacity onPress={onGoToConverter} style={styles.createBtn}>
-            <MaterialCommunityIcons name="plus-circle-outline" size={18} color="#34d399" />
-            <Text style={styles.createBtnText}>만들기</Text>
-          </TouchableOpacity>
-          <Text style={styles.title}>{'💎 보석 컬러링'}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <TouchableOpacity onPress={onGoToMyRoom} style={styles.myRoomBtn}>
-              <MaterialCommunityIcons name="image-frame" size={18} color="#a78bfa" />
-              <Text style={styles.myRoomBtnText}>마이룸</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={onGoToSettings} style={styles.settingsBtn}>
-              <MaterialCommunityIcons name="cog-outline" size={20} color="rgba(255,255,255,0.6)" />
+    <View style={[styles.container, { paddingTop: STATUS_BAR_HEIGHT }]}>
+      <SafeAreaView style={styles.safe}>
+        {/* 헤더 */}
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <Text style={styles.appName}>힐링다이아</Text>
+            <Text style={styles.appNameEmoji}>💎</Text>
+          </View>
+          <View style={styles.headerRight}>
+            {/* 보유 캐시 */}
+            <View style={styles.cashPill}>
+              <MaterialCommunityIcons name="diamond-stone" size={13} color="#D97706" />
+              <Text style={styles.cashPillText}>{totalPoints}C</Text>
+            </View>
+            {/* 출석체크 버튼 */}
+            <TouchableOpacity
+              onPress={() => setDailyVisible(true)}
+              style={styles.dailyBtn}
+            >
+              <MaterialCommunityIcons
+                name={checkedInToday ? 'calendar-check' : 'calendar-alert'}
+                size={20}
+                color={checkedInToday ? '#059669' : '#D97706'}
+              />
             </TouchableOpacity>
           </View>
         </View>
-        <Text style={styles.subtitle}>보석을 채워 아름다운 작품을 완성하세요</Text>
+
+        {/* 이벤트 배너 */}
+        <LinearGradient
+          colors={['#7C3AED', '#A855F7']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.banner}
+        >
+          <View>
+            <Text style={styles.bannerTag}>🎉 이벤트</Text>
+            <Text style={styles.bannerTitle}>도안 완성하고 캐시 받기!</Text>
+            <Text style={styles.bannerSub}>출석체크 · 퀘스트 · 황금보석으로 캐시 적립</Text>
+          </View>
+          <MaterialCommunityIcons name="chevron-right" size={28} color="rgba(255,255,255,0.6)" />
+        </LinearGradient>
+
+        {/* 카테고리 필터 */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.categoryRow}
+          style={styles.categoryScroll}
+        >
+          {CATEGORIES.map(cat => (
+            <TouchableOpacity
+              key={cat}
+              style={[styles.categoryChip, activeCategory === cat && styles.categoryChipActive]}
+              onPress={() => setActiveCategory(cat)}
+            >
+              <Text style={[styles.categoryChipText, activeCategory === cat && styles.categoryChipTextActive]}>
+                {cat}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* 도안 그리드 */}
         <FlatList
           data={allPages}
           keyExtractor={item => item.id}
           numColumns={2}
           renderItem={renderItem}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, { paddingBottom: navHeight + 16 }]}
           showsVerticalScrollIndicator={false}
         />
       </SafeAreaView>
-    </LinearGradient>
+
+      <DailyModal visible={dailyVisible} onClose={() => setDailyVisible(false)} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  gradient: { flex: 1 },
-  safe:     { flex: 1 },
-  headerRow: {
+  container: {
+    flex: 1,
+    backgroundColor: '#F8F9FD',
+  },
+  safe: { flex: 1 },
+
+  // 헤더
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    marginTop: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(0,0,0,0.05)',
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  appName: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#1E293B',
+    letterSpacing: -0.5,
+  },
+  appNameEmoji: {
+    fontSize: 20,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  cashPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FEF3C7',
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+  },
+  cashPillText: {
+    color: '#D97706',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  dailyBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F1F5F9',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // 이벤트 배너
+  banner: {
+    marginHorizontal: 16,
+    marginTop: 14,
+    marginBottom: 4,
+    borderRadius: 16,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  bannerTag: {
+    color: 'rgba(255,255,255,0.85)',
+    fontSize: 11,
+    fontWeight: '600',
     marginBottom: 4,
   },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
+  bannerTitle: {
     color: '#fff',
-    textAlign: 'center',
+    fontSize: 16,
+    fontWeight: '800',
+    marginBottom: 2,
   },
-  createBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(52,211,153,0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(52,211,153,0.3)',
+  bannerSub: {
+    color: 'rgba(255,255,255,0.75)',
+    fontSize: 11,
+  },
+
+  // 카테고리 필터
+  categoryScroll: {
+    marginTop: 14,
+  },
+  categoryRow: {
+    paddingHorizontal: 16,
+    gap: 8,
+    paddingBottom: 4,
+  },
+  categoryChip: {
+    paddingHorizontal: 16,
+    paddingVertical: 7,
     borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    gap: 4,
+    backgroundColor: '#fff',
+    borderWidth: 1.5,
+    borderColor: '#E2E8F0',
   },
-  createBtnText: {
-    color: '#34d399',
+  categoryChipActive: {
+    backgroundColor: '#7C3AED',
+    borderColor: '#7C3AED',
+  },
+  categoryChipText: {
     fontSize: 13,
     fontWeight: '600',
+    color: '#64748B',
   },
-  myRoomBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(167,139,250,0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(167,139,250,0.3)',
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    gap: 4,
+  categoryChipTextActive: {
+    color: '#fff',
   },
-  myRoomBtnText: {
-    color: '#a78bfa',
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  subtitle: {
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.6)',
-    textAlign: 'center',
-    marginBottom: 20,
-  },
+
+  // 카드 그리드
   list: {
-    paddingHorizontal: 12,
-    paddingBottom: 24,
+    paddingHorizontal: 10,
+    paddingTop: 12,
   },
   cardWrapper: {
     flex: 1,
-    margin: 6,
+    margin: 5,
   },
   card: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 16,
+    backgroundColor: '#fff',
+    borderRadius: 20,
     padding: 12,
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 3,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: 'rgba(0,0,0,0.04)',
   },
   thumb: {
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: '#f0ede8',
+    backgroundColor: '#F8F9FA',
   },
   completeBadge: {
     position: 'absolute',
     top: 4,
     right: 4,
-    backgroundColor: 'rgba(30,27,75,0.85)',
+    backgroundColor: '#EDE9FE',
     borderRadius: 12,
     padding: 2,
   },
   cardTitle: {
-    color: '#fff',
-    fontSize: 15,
-    fontWeight: '600',
+    color: '#1E293B',
+    fontSize: 14,
+    fontWeight: '700',
     marginTop: 10,
   },
   cardSubtitle: {
-    color: 'rgba(255,255,255,0.5)',
-    fontSize: 12,
+    color: '#94A3B8',
+    fontSize: 11,
     marginTop: 2,
   },
   progressSection: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 6,
+    marginTop: 8,
     gap: 6,
     width: '100%',
   },
   miniProgressBar: {
     flex: 1,
-    height: 4,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    borderRadius: 2,
+    height: 5,
+    backgroundColor: '#EDE9FE',
+    borderRadius: 3,
     overflow: 'hidden',
   },
   miniProgressFill: {
     height: '100%',
-    backgroundColor: '#a78bfa',
-    borderRadius: 2,
+    backgroundColor: '#7C3AED',
+    borderRadius: 3,
   },
   progressLabel: {
-    color: '#a78bfa',
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  completedLabel: {
-    color: '#a78bfa',
+    color: '#7C3AED',
     fontSize: 11,
     fontWeight: '700',
-    marginTop: 6,
-    letterSpacing: 1,
+  },
+  completedBadge: {
+    marginTop: 8,
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 12,
+    paddingVertical: 3,
+    borderRadius: 20,
+  },
+  completedLabel: {
+    color: '#D97706',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.5,
+  },
+  newBadge: {
+    marginTop: 8,
+    backgroundColor: '#DCFCE7',
+    paddingHorizontal: 12,
+    paddingVertical: 3,
+    borderRadius: 20,
   },
   newLabel: {
-    color: 'rgba(255,255,255,0.4)',
-    fontSize: 11,
-    fontWeight: '600',
-    marginTop: 6,
-  },
-  settingsBtn: {
-    padding: 6,
+    color: '#16A34A',
+    fontSize: 10,
+    fontWeight: '800',
   },
 });

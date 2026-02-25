@@ -7,6 +7,7 @@ interface Props {
   filledCells: Record<string, boolean>;
   cellSize: number;
   selectedNum?: number | null;
+  hintNum?: number | null;
   displayMode?: 'normal' | 'grayscale';
 }
 
@@ -39,7 +40,7 @@ function desaturate(hex: string, amount = 0.8): string {
 }
 
 export default function PixelGrid({
-  grid, numberColors, filledCells, cellSize, selectedNum, displayMode = 'normal',
+  grid, numberColors, filledCells, cellSize, selectedNum, hintNum, displayMode = 'normal',
 }: Props) {
   const rows = grid.length;
   const cols = grid[0]?.length ?? 0;
@@ -108,12 +109,13 @@ export default function PixelGrid({
             />
           );
         } else {
-          // 빈 셀 — 선택된 색상이면 색조 배경
+          // 빈 셀 — 선택된 색상이면 색조 배경, 힌트 모드면 황금 강조
           const color = numberColors[num] ?? '#aaa';
-          const bgFill    = isSelected ? lighten(color, 0.72) : '#ebebeb';
-          const border    = isSelected ? color               : '#d0d0d0';
-          const textColor = isSelected ? darken(color, 0.15) : '#b0b0b0';
-          const bw        = isSelected ? 1 : 0.5;
+          const isHint = hintNum === num;
+          const bgFill    = isHint    ? '#fff8c5'          : isSelected ? lighten(color, 0.72) : '#ebebeb';
+          const border    = isHint    ? '#f59e0b'          : isSelected ? color               : '#d0d0d0';
+          const textColor = isHint    ? '#92400e'          : isSelected ? darken(color, 0.15) : '#b0b0b0';
+          const bw        = isHint    ? 1.5                : isSelected ? 1 : 0.5;
 
           elements.push(
             <Rect
@@ -132,7 +134,7 @@ export default function PixelGrid({
               alignmentBaseline="central"
               fontSize={fontSize}
               fill={textColor}
-              fontWeight={isSelected ? 'bold' : 'normal'}
+              fontWeight={isHint || isSelected ? 'bold' : 'normal'}
             >
               {num}
             </SvgText>
@@ -141,7 +143,7 @@ export default function PixelGrid({
       }
     }
     return elements;
-  }, [grid, filledCells, cellSize, selectedNum, numberColors, rows, cols, fontSize, shine, displayMode]);
+  }, [grid, filledCells, cellSize, selectedNum, hintNum, numberColors, rows, cols, fontSize, shine, displayMode]);
 
   return (
     <Svg width={cols * cellSize} height={rows * cellSize}>

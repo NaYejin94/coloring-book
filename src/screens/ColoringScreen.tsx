@@ -5,7 +5,6 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PAGES } from '../pages';
@@ -16,9 +15,12 @@ import PixelGrid from '../components/PixelGrid';
 import GuideModal from '../components/GuideModal';
 import SampleModal from '../components/SampleModal';
 import CompletionModal from '../components/CompletionModal';
-import { BannerAd, BannerAdSize, BANNER_ID, useInterstitialAd } from '../hooks/useAds';
+import GoldenGemPopup, { GemPosition, randomGemPosition } from '../components/GoldenGemPopup';
+import { BannerAd, BannerAdSize, BANNER_ID, useInterstitialAd, useRewardedAd } from '../hooks/useAds';
+import { incrementQuestProgress } from '../hooks/useDailyQuests';
 import { useSound } from '../hooks/useSound';
 import { useSettings } from '../hooks/useSettings';
+import { usePoints } from '../hooks/usePoints';
 
 const { width, height } = Dimensions.get('window');
 const SVG_SIZE = width - 24;
@@ -51,11 +53,9 @@ export default function ColoringScreen({ pageId, onBack }: Props) {
 
   if (!page) {
     return (
-      <LinearGradient colors={['#1a1a2e', '#16213e', '#0f3460']} style={styles.gradient}>
-        <SafeAreaView style={[styles.safe, { paddingTop: STATUS_BAR_HEIGHT, justifyContent: 'center', alignItems: 'center' }]}>
-          <ActivityIndicator size="large" color="#a78bfa" />
-        </SafeAreaView>
-      </LinearGradient>
+      <View style={{ flex: 1, backgroundColor: '#F8F9FD', justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color="#7C3AED" />
+      </View>
     );
   }
 
@@ -80,9 +80,21 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
   const [sampleVisible, setSampleVisible] = useState(false);
   const [completionVisible, setCompletionVisible] = useState(false);
   const [zoomLevel, setZoomLevel]         = useState<ZoomLevel>(1);
+  const [earnedCash, setEarnedCash]       = useState(0);
+  const [gemVisible, setGemVisible]       = useState(false);
+  const [gemPosition, setGemPosition]     = useState<GemPosition>({ x: 100, y: 200 });
+  const [hintNum,    setHintNum]          = useState<number | null>(null);
+  const [itemMode,   setItemMode]         = useState<'none' | 'bucket'>('none');
+  const gemTimerRef    = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hintTimerRef   = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const itemModeRef    = useRef<'none' | 'bucket'>('none');
+  itemModeRef.current  = itemMode;
+  const fillGemBuf     = useRef(0); // 퀘스트용 채우기 카운터 버퍼
   const { show: showAd } = useInterstitialAd();
+  const { show: showRewardedAd } = useRewardedAd();
   const { playTap, playComplete, playSelect } = useSound();
   const { settings } = useSettings();
+  const { totalPoints, earnPoints, addBonus } = usePoints();
 
   // zoom 적용 후 실제 셀 크기 / SVG 크기
   const cellSize   = (SVG_SIZE * zoomLevel) / gridCols;
@@ -122,6 +134,52 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
     selectedNumRef.current = firstNum;
   }, [pageId]);
 
+  // 황금 보석 랜덤 등장 타이머 (30~90초)
+  useEffect(() => {
+    const schedule = () => {
+      const delay = 30_000 + Math.random() * 60_000;
+      gemTimerRef.current = setTimeout(() => {
+        if (!completionShown.current) {
+          setGemPosition(randomGemPosition());
+          setGemVisible(true);
+        }
+      }, delay);
+    };
+    schedule();
+    return () => {
+      if (gemTimerRef.current) clearTimeout(gemTimerRef.current);
+    };
+  }, [pageId]);
+
+  const handleGemCatch = () => {
+    setGemVisible(false);
+    const reward = Math.random() < 0.5 ? 5 : 10; // 5C or 10C
+    incrementQuestProgress('catch_gem', 1);
+    showRewardedAd(() => {
+      addBonus(reward);
+    });
+    // 다음 보석 예약
+    const delay = 30_000 + Math.random() * 60_000;
+    gemTimerRef.current = setTimeout(() => {
+      if (!completionShown.current) {
+        setGemPosition(randomGemPosition());
+        setGemVisible(true);
+      }
+    }, delay);
+  };
+
+  const handleGemExpire = () => {
+    setGemVisible(false);
+    // 만료 후 다음 보석 예약
+    const delay = 30_000 + Math.random() * 60_000;
+    gemTimerRef.current = setTimeout(() => {
+      if (!completionShown.current) {
+        setGemPosition(randomGemPosition());
+        setGemVisible(true);
+      }
+    }, delay);
+  };
+
   // 터치 → 셀 채우기
   const handleTouchRef = useRef<(x: number, y: number) => void>(() => {});
   handleTouchRef.current = (touchX: number, touchY: number) => {
@@ -133,6 +191,16 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
     if (row < 0 || row >= gridRows || col < 0 || col >= gridCols) return;
 
     const cellNum = grid[row][col];
+
+    // 페인트통 모드: 연결된 같은 번호 셀 flood fill
+    if (itemModeRef.current === 'bucket') {
+      if (cellNum <= 0) return;
+      setItemMode('none');
+      if (vibrationRef.current) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      applyFill(floodFill(row, col, cellNum));
+      return;
+    }
+
     if (cellNum !== num) return;
 
     const key = `${row}_${col}`;
@@ -143,6 +211,13 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
     if (vibrationRef.current) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     playTap(num); // 색상마다 다른 음표
 
+    // 퀘스트: 보석 채우기 (10개 단위로 flush)
+    fillGemBuf.current++;
+    if (fillGemBuf.current >= 10) {
+      incrementQuestProgress('fill_gems', fillGemBuf.current);
+      fillGemBuf.current = 0;
+    }
+
     const newFilled = { ...filledRef.current, [key]: true };
     filledRef.current = newFilled;
     setFilledCells(newFilled);
@@ -152,10 +227,19 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
       completionShown.current = true;
       if (vibrationRef.current) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       playComplete();
-      setTimeout(() => {
-        showAd();
-        setCompletionVisible(true);
-      }, 300);
+      // 퀘스트: 도안 완성 + 남은 버퍼 flush
+      if (fillGemBuf.current > 0) {
+        incrementQuestProgress('fill_gems', fillGemBuf.current);
+        fillGemBuf.current = 0;
+      }
+      incrementQuestProgress('complete_page', 1);
+      earnPoints(pageId, gridCols).then(({ earned }) => {
+        setEarnedCash(earned);
+        setTimeout(() => {
+          showAd();
+          setCompletionVisible(true);
+        }, 300);
+      });
     }
   };
 
@@ -187,6 +271,85 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
     ]);
   };
 
+  // ── 아이템 로직 ──────────────────────────────────
+  // Flood fill: 터치 셀과 연결된 같은 번호 셀 모두 반환
+  const floodFill = (startRow: number, startCol: number, targetNum: number): string[] => {
+    const result: string[] = [];
+    const visited = new Set<string>();
+    const queue: [number, number][] = [[startRow, startCol]];
+    while (queue.length > 0) {
+      const [r, c] = queue.shift()!;
+      const key = `${r}_${c}`;
+      if (visited.has(key)) continue;
+      if (r < 0 || r >= gridRows || c < 0 || c >= gridCols) continue;
+      if (grid[r][c] !== targetNum) continue;
+      if (filledRef.current[key]) continue;
+      visited.add(key);
+      result.push(key);
+      queue.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
+    }
+    return result;
+  };
+
+  const applyFill = (keys: string[]) => {
+    if (keys.length === 0) return;
+    const newFilled = { ...filledRef.current };
+    keys.forEach(k => { newFilled[k] = true; });
+    filledRef.current = newFilled;
+    setFilledCells(newFilled);
+    AsyncStorage.setItem(storageKey, JSON.stringify(newFilled));
+    fillGemBuf.current += keys.length;
+    if (fillGemBuf.current >= 10) {
+      incrementQuestProgress('fill_gems', fillGemBuf.current);
+      fillGemBuf.current = 0;
+    }
+    if (Object.keys(newFilled).length >= totalCells && !completionShown.current) {
+      completionShown.current = true;
+      if (vibrationRef.current) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      playComplete();
+      if (fillGemBuf.current > 0) { incrementQuestProgress('fill_gems', fillGemBuf.current); fillGemBuf.current = 0; }
+      incrementQuestProgress('complete_page', 1);
+      earnPoints(pageId, gridCols).then(({ earned }) => {
+        setEarnedCash(earned);
+        setTimeout(() => { showAd(); setCompletionVisible(true); }, 300);
+      });
+    }
+  };
+
+  // 돋보기: 선택 색상 빈 칸 5초 강조
+  const handleMagnifier = () => {
+    if (selectedNum === null) { Alert.alert('색상을 먼저 선택해주세요!'); return; }
+    showRewardedAd(() => {
+      if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+      setHintNum(selectedNum);
+      hintTimerRef.current = setTimeout(() => setHintNum(null), 5000);
+    });
+  };
+
+  // 페인트통: 다음 터치에서 연결된 같은 색 flood fill
+  const handleBucket = () => {
+    if (selectedNum === null) { Alert.alert('색상을 먼저 선택해주세요!'); return; }
+    showRewardedAd(() => {
+      setItemMode('bucket');
+    });
+  };
+
+  // 마법지팡이: 선택 색상 전체 즉시 채우기
+  const handleWand = () => {
+    if (selectedNum === null) { Alert.alert('색상을 먼저 선택해주세요!'); return; }
+    showRewardedAd(() => {
+      const keys: string[] = [];
+      for (let r = 0; r < gridRows; r++) {
+        for (let c = 0; c < gridCols; c++) {
+          const key = `${r}_${c}`;
+          if (grid[r][c] === selectedNum && !filledRef.current[key]) keys.push(key);
+        }
+      }
+      if (vibrationRef.current) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      applyFill(keys);
+    });
+  };
+
   const cycleZoom = () => {
     const idx = ZOOM_LEVELS.indexOf(zoomLevel);
     setZoomLevel(ZOOM_LEVELS[(idx + 1) % ZOOM_LEVELS.length]);
@@ -207,28 +370,27 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
   }, [progress]);
 
   return (
-    <LinearGradient colors={['#1a1a2e', '#16213e', '#0f3460']} style={styles.gradient}>
+    <View style={styles.container}>
       <SafeAreaView style={[styles.safe, { paddingTop: STATUS_BAR_HEIGHT }]}>
 
         {/* 헤더 */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => { showAd(); onBack(); }} style={styles.headerBtn}>
-            <MaterialCommunityIcons name="arrow-left" size={22} color="rgba(255,255,255,0.85)" />
+            <MaterialCommunityIcons name="arrow-left" size={22} color="#1E293B" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>{page.title}</Text>
           <View style={styles.headerRight}>
-            {/* 줌 버튼 */}
             <TouchableOpacity onPress={cycleZoom} style={styles.headerBtn}>
               <Text style={styles.zoomText}>{zoomLevel}x</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setSampleVisible(true)} style={styles.headerBtn}>
-              <MaterialCommunityIcons name="palette" size={22} color="rgba(255,255,255,0.85)" />
+              <MaterialCommunityIcons name="palette" size={22} color="#64748B" />
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setGuideVisible(true)} style={styles.headerBtn}>
-              <MaterialCommunityIcons name="help-circle-outline" size={22} color="rgba(255,255,255,0.85)" />
+              <MaterialCommunityIcons name="help-circle-outline" size={22} color="#64748B" />
             </TouchableOpacity>
             <TouchableOpacity onPress={handleReset} style={styles.headerBtn}>
-              <MaterialCommunityIcons name="refresh" size={22} color="rgba(255,255,255,0.85)" />
+              <MaterialCommunityIcons name="refresh" size={22} color="#64748B" />
             </TouchableOpacity>
           </View>
         </View>
@@ -246,7 +408,7 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
           </View>
         </View>
 
-        {/* 줌 힌트 (zoom > 1 일 때만 표시) */}
+        {/* 줌 힌트 */}
         {zoomLevel > 1 && selectedNum === null && (
           <Text style={styles.zoomHint}>✋ 손가락으로 스크롤 가능 | 색상 선택 시 색칠 모드</Text>
         )}
@@ -254,7 +416,7 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
           <Text style={styles.zoomHint}>🎨 색칠 모드 — 색상 해제 시 스크롤 가능</Text>
         )}
 
-        {/* 픽셀 그리드 (줌 > 1이면 ScrollView로 감싸기) */}
+        {/* 픽셀 그리드 */}
         <View style={[styles.gridWrapper, { height: viewHeight }]}>
           <ScrollView
             horizontal
@@ -277,11 +439,35 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
                   filledCells={filledCells}
                   cellSize={cellSize}
                   selectedNum={selectedNum}
+                  hintNum={hintNum}
                 />
                 <View style={StyleSheet.absoluteFill} {...panResponder.panHandlers} />
               </View>
             </ScrollView>
           </ScrollView>
+        </View>
+
+        {/* 아이템 바 */}
+        <View style={styles.itemBar}>
+          <TouchableOpacity
+            style={[styles.itemBtn, hintNum !== null && styles.itemBtnActive]}
+            onPress={handleMagnifier}
+          >
+            <MaterialCommunityIcons name="magnify" size={20} color={hintNum !== null ? '#7C3AED' : '#64748B'} />
+            <Text style={[styles.itemLabel, hintNum !== null && styles.itemLabelActive]}>돋보기</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.itemBtn, itemMode === 'bucket' && styles.itemBtnActive]}
+            onPress={handleBucket}
+          >
+            <MaterialCommunityIcons name="bucket" size={20} color={itemMode === 'bucket' ? '#7C3AED' : '#64748B'} />
+            <Text style={[styles.itemLabel, itemMode === 'bucket' && styles.itemLabelActive]}>페인트통</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.itemBtn} onPress={handleWand}>
+            <MaterialCommunityIcons name="auto-fix" size={20} color="#64748B" />
+            <Text style={styles.itemLabel}>마법지팡이</Text>
+          </TouchableOpacity>
+          <Text style={styles.itemAdHint}>📺 광고 보고 사용</Text>
         </View>
 
         {/* 색상 선택기 */}
@@ -302,49 +488,63 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
 
       </SafeAreaView>
 
+      {/* 황금 보석 팝업 */}
+      {gemVisible && (
+        <GoldenGemPopup
+          position={gemPosition}
+          onCatch={handleGemCatch}
+          onExpire={handleGemExpire}
+        />
+      )}
+
       <GuideModal  visible={guideVisible}  onClose={() => setGuideVisible(false)} />
       <SampleModal visible={sampleVisible} page={page} onClose={() => setSampleVisible(false)} />
       <CompletionModal
         visible={completionVisible}
         page={page}
+        earnedCash={earnedCash}
+        totalCash={totalPoints}
+        onWatchAd={(onRewarded) => showRewardedAd(onRewarded)}
+        onBonusEarned={(bonus) => addBonus(bonus)}
         onClose={() => setCompletionVisible(false)}
         onBackToGallery={() => { setCompletionVisible(false); onBack(); }}
       />
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  gradient: { flex: 1 },
-  safe:     { flex: 1 },
+  container: { flex: 1, backgroundColor: '#F8F9FD' },
+  safe:      { flex: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 12,
     paddingVertical: 10,
+    backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(167,139,250,0.12)',
+    borderBottomColor: 'rgba(0,0,0,0.06)',
   },
   headerBtn:   { padding: 6 },
   headerRight: { flexDirection: 'row', alignItems: 'center' },
-  headerTitle: { color: '#fff', fontSize: 18, fontWeight: '600', flex: 1, textAlign: 'center' },
+  headerTitle: { color: '#1E293B', fontSize: 17, fontWeight: '700', flex: 1, textAlign: 'center' },
   zoomText: {
-    color: '#a78bfa',
+    color: '#7C3AED',
     fontSize: 13,
     fontWeight: '700',
-    borderWidth: 1,
-    borderColor: '#a78bfa',
-    borderRadius: 6,
-    paddingHorizontal: 6,
+    borderWidth: 1.5,
+    borderColor: '#7C3AED',
+    borderRadius: 8,
+    paddingHorizontal: 7,
     paddingVertical: 2,
   },
-  progressRow: { paddingHorizontal: 16, marginBottom: 4, gap: 4 },
-  progressText: { color: 'rgba(255,255,255,0.55)', fontSize: 12, textAlign: 'right' },
-  progressBar:  { height: 4, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 2, overflow: 'hidden' },
-  progressFill: { height: '100%', backgroundColor: '#a78bfa', borderRadius: 2 },
+  progressRow: { paddingHorizontal: 16, marginVertical: 8, gap: 5 },
+  progressText: { color: '#94A3B8', fontSize: 11, textAlign: 'right', fontWeight: '500' },
+  progressBar:  { height: 6, backgroundColor: '#EDE9FE', borderRadius: 3, overflow: 'hidden' },
+  progressFill: { height: '100%', backgroundColor: '#7C3AED', borderRadius: 3 },
   zoomHint: {
-    color: 'rgba(255,255,255,0.45)',
+    color: '#94A3B8',
     fontSize: 11,
     textAlign: 'center',
     marginBottom: 4,
@@ -352,15 +552,63 @@ const styles = StyleSheet.create({
   gridWrapper: {
     alignSelf: 'center',
     width: SVG_SIZE,
-    backgroundColor: '#f0ede8',
-    borderRadius: 16,
+    backgroundColor: '#fff',
+    borderRadius: 20,
     overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  itemBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginHorizontal: 12,
+    marginTop: 8,
+    gap: 6,
+  },
+  itemBtn: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 8,
+    borderRadius: 14,
+    gap: 3,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  itemBtnActive: {
+    backgroundColor: '#EDE9FE',
+    borderWidth: 1.5,
+    borderColor: '#7C3AED',
+  },
+  itemLabel: {
+    color: '#64748B',
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  itemLabelActive: {
+    color: '#7C3AED',
+  },
+  itemAdHint: {
+    color: '#CBD5E1',
+    fontSize: 8,
+    textAlign: 'center',
+    marginTop: 2,
   },
   selectorContainer: {
     marginTop: 8,
-    backgroundColor: 'rgba(255,255,255,0.07)',
+    backgroundColor: '#fff',
     marginHorizontal: 12,
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
   },
   banner: { alignItems: 'center', marginTop: 8 },
 });
