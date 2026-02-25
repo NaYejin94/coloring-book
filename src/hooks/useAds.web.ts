@@ -5,8 +5,12 @@ export const BannerAdSize = { BANNER: 'BANNER' };
 export const BannerAd = View;
 
 export function useInterstitialAd() {
+  return { show: () => {}, loaded: false };
+}
+
+export function useRewardedAd() {
   return {
-    show: () => {},
-    loaded: false,
+    show: (onRewarded: () => void) => { onRewarded(); },
+    loaded: true,
   };
 }
