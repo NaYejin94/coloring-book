@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useMemo, useState, useCallback } from 'react';
 import {
-  Modal, View, Text, TouchableOpacity,
+  Modal, View, Text, TouchableOpacity, ScrollView,
   StyleSheet, Dimensions, Animated, Easing,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -9,7 +9,7 @@ import { PageMeta } from '../types';
 import PixelGrid from './PixelGrid';
 import { shareArtwork } from '../utils/sharing';
 
-const { width } = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 const PREVIEW_SIZE = width - 120;
 
 type RoulettePhase = 'idle' | 'spinning' | 'result';
@@ -191,95 +191,101 @@ export default function CompletionModal({ visible, page, earnedCash, totalCash, 
           styles.container,
           { transform: [{ scale: scaleAnim }] },
         ]}>
-          <Text style={styles.emoji}>🎉</Text>
-          <Text style={styles.title}>완성!</Text>
-          <Text style={styles.subtitle}>모든 보석을 채웠어요!</Text>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            bounces={false}
+            contentContainerStyle={styles.scrollContent}
+          >
+            <Text style={styles.emoji}>🎉</Text>
+            <Text style={styles.title}>완성!</Text>
+            <Text style={styles.subtitle}>모든 보석을 채웠어요!</Text>
 
-          {/* 캐시 획득 */}
-          <View style={styles.cashBox}>
-            {earnedCash > 0 ? (
-              <Text style={styles.earnedCash}>
-                +{earnedCash + (roulettePhase === 'result' ? bonusCash : 0)}C 획득!
-              </Text>
-            ) : (
-              <Text style={styles.alreadyEarned}>이미 보상을 받은 도안이에요</Text>
-            )}
-            <Text style={styles.totalCash}>
-              보유 캐시: {totalCash + (roulettePhase === 'result' ? bonusCash : 0)}C
-            </Text>
-          </View>
-
-          {/* 룰렛 */}
-          {earnedCash > 0 && roulettePhase === 'idle' && (
-            <TouchableOpacity style={styles.rouletteBtn} onPress={handleWatchAd}>
-              <Text style={styles.rouletteBtnText}>🎰 광고 보고 보상 뻥튀기!</Text>
-            </TouchableOpacity>
-          )}
-          {(roulettePhase === 'spinning' || roulettePhase === 'result') && (
-            <View style={styles.rouletteBox}>
-              <Text style={styles.rouletteLabel}>
-                {roulettePhase === 'spinning' ? '🎰 배율 추첨 중...' : '🎉 당첨!'}
-              </Text>
-              <View style={styles.multiplierRow}>
-                {MULTIPLIERS.map((m, i) => (
-                  <View
-                    key={m}
-                    style={[
-                      styles.multiplierCell,
-                      highlightIdx === i && styles.multiplierCellActive,
-                      roulettePhase === 'result' && winnerIdx === i && styles.multiplierCellWinner,
-                    ]}
-                  >
-                    <Text style={[
-                      styles.multiplierText,
-                      (highlightIdx === i || (roulettePhase === 'result' && winnerIdx === i)) && styles.multiplierTextActive,
-                    ]}>
-                      {m}x
-                    </Text>
-                  </View>
-                ))}
-              </View>
-              {roulettePhase === 'result' && (
-                <Text style={styles.bonusText}>
-                  +{bonusCash}C 추가 지급!
+            {/* 캐시 획득 */}
+            <View style={styles.cashBox}>
+              {earnedCash > 0 ? (
+                <Text style={styles.earnedCash}>
+                  +{earnedCash + (roulettePhase === 'result' ? bonusCash : 0)}C 획득!
                 </Text>
+              ) : (
+                <Text style={styles.alreadyEarned}>이미 보상을 받은 도안이에요</Text>
               )}
+              <Text style={styles.totalCash}>
+                보유 캐시: {totalCash + (roulettePhase === 'result' ? bonusCash : 0)}C
+              </Text>
             </View>
-          )}
 
-          {/* 공유용 캡처 영역 */}
-          <View ref={shareRef} collapsable={false} style={styles.shareCapture}>
-            <LinearGradient colors={['#1a1a2e', '#0f3460']} style={styles.shareBg}>
-              <Text style={styles.shareTitle}>{'💎 ' + page.title}</Text>
-              <View style={styles.artFrame}>
-                <View style={styles.artInner} pointerEvents="none">
-                  <PixelGrid
-                    grid={grid}
-                    numberColors={numberColors}
-                    filledCells={allFilled}
-                    cellSize={cellSize}
-                  />
+            {/* 룰렛 */}
+            {earnedCash > 0 && roulettePhase === 'idle' && (
+              <TouchableOpacity style={styles.rouletteBtn} onPress={handleWatchAd}>
+                <Text style={styles.rouletteBtnText}>🎰 광고 보고 보상 뻥튀기!</Text>
+              </TouchableOpacity>
+            )}
+            {(roulettePhase === 'spinning' || roulettePhase === 'result') && (
+              <View style={styles.rouletteBox}>
+                <Text style={styles.rouletteLabel}>
+                  {roulettePhase === 'spinning' ? '🎰 배율 추첨 중...' : '🎉 당첨!'}
+                </Text>
+                <View style={styles.multiplierRow}>
+                  {MULTIPLIERS.map((m, i) => (
+                    <View
+                      key={m}
+                      style={[
+                        styles.multiplierCell,
+                        highlightIdx === i && styles.multiplierCellActive,
+                        roulettePhase === 'result' && winnerIdx === i && styles.multiplierCellWinner,
+                      ]}
+                    >
+                      <Text style={[
+                        styles.multiplierText,
+                        (highlightIdx === i || (roulettePhase === 'result' && winnerIdx === i)) && styles.multiplierTextActive,
+                      ]}>
+                        {m}x
+                      </Text>
+                    </View>
+                  ))}
                 </View>
+                {roulettePhase === 'result' && (
+                  <Text style={styles.bonusText}>
+                    +{bonusCash}C 추가 지급!
+                  </Text>
+                )}
               </View>
-              <Text style={styles.shareWatermark}>보석 컬러링</Text>
-            </LinearGradient>
-          </View>
+            )}
 
-          <Text style={styles.artTitle}>{page.title}</Text>
+            {/* 공유용 캡처 영역 */}
+            <View ref={shareRef} collapsable={false} style={styles.shareCapture}>
+              <LinearGradient colors={['#1a1a2e', '#0f3460']} style={styles.shareBg}>
+                <Text style={styles.shareTitle}>{'💎 ' + page.title}</Text>
+                <View style={styles.artFrame}>
+                  <View style={styles.artInner} pointerEvents="none">
+                    <PixelGrid
+                      grid={grid}
+                      numberColors={numberColors}
+                      filledCells={allFilled}
+                      cellSize={cellSize}
+                    />
+                  </View>
+                </View>
+                <Text style={styles.shareWatermark}>보석 컬러링</Text>
+              </LinearGradient>
+            </View>
 
-          <View style={styles.buttonRow}>
-            <TouchableOpacity style={styles.shareBtn} onPress={handleShare}>
-              <MaterialCommunityIcons name="share-variant" size={18} color="#fbbf24" />
-              <Text style={styles.shareBtnText}>공유</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.galleryBtn} onPress={onBackToGallery}>
-              <MaterialCommunityIcons name="view-grid" size={18} color="#a78bfa" />
-              <Text style={styles.galleryBtnText}>갤러리</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-              <Text style={styles.closeBtnText}>계속 보기</Text>
-            </TouchableOpacity>
-          </View>
+            <Text style={styles.artTitle}>{page.title}</Text>
+
+            <View style={styles.buttonRow}>
+              <TouchableOpacity style={styles.shareBtn} onPress={handleShare}>
+                <MaterialCommunityIcons name="share-variant" size={18} color="#fbbf24" />
+                <Text style={styles.shareBtnText}>공유</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.galleryBtn} onPress={onBackToGallery}>
+                <MaterialCommunityIcons name="view-grid" size={18} color="#a78bfa" />
+                <Text style={styles.galleryBtnText}>갤러리</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
+                <Text style={styles.closeBtnText}>계속 보기</Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
         </Animated.View>
       </Animated.View>
     </Modal>
@@ -297,9 +303,8 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: '#1a1740',
     borderRadius: 32,
-    padding: 24,
     width: '100%',
-    alignItems: 'center',
+    maxHeight: height * 0.88,
     borderWidth: 1.5,
     borderColor: 'rgba(167,139,250,0.5)',
     shadowColor: '#7c3aed',
@@ -307,6 +312,11 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.4,
     shadowRadius: 20,
     elevation: 12,
+    overflow: 'hidden',
+  },
+  scrollContent: {
+    padding: 24,
+    alignItems: 'center',
   },
   emoji: {
     fontSize: 52,

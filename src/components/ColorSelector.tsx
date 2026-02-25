@@ -83,16 +83,16 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: '#F1F5F9',
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 6,
     gap: 5,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: '#E2E8F0',
   },
   chipSelected: {
-    backgroundColor: 'rgba(167,139,250,0.22)',
+    backgroundColor: '#EDE9FE',
     borderColor: '#a78bfa',
   },
   chipDone: {
@@ -103,28 +103,28 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.4)',
+    borderColor: 'rgba(0,0,0,0.15)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   swatchSelected: {
-    borderColor: '#fff',
+    borderColor: '#7c3aed',
     borderWidth: 2,
   },
   numText: {
-    color: 'rgba(255,255,255,0.8)',
+    color: '#475569',
     fontSize: 14,
     fontWeight: '600',
   },
   numTextSelected: {
-    color: '#fff',
+    color: '#7c3aed',
     fontWeight: '800',
   },
   numTextDone: {
-    color: 'rgba(255,255,255,0.38)',
+    color: '#94A3B8',
   },
   countText: {
-    color: 'rgba(255,255,255,0.4)',
+    color: '#94A3B8',
     fontSize: 10,
   },
 });

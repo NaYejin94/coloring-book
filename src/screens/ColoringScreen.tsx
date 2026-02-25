@@ -97,11 +97,13 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
   const { totalPoints, earnPoints, addBonus } = usePoints();
 
   // zoom 적용 후 실제 셀 크기 / SVG 크기
+  const [canvasAreaHeight, setCanvasAreaHeight] = useState(0);
+
   const cellSize   = (SVG_SIZE * zoomLevel) / gridCols;
   const svgWidth   = cellSize * gridCols;
   const svgHeight  = cellSize * gridRows;
-  // 화면에 표시할 뷰포트 높이 (zoom=1이면 svgHeight, 크면 MAX_GRID_HEIGHT로 고정)
-  const viewHeight = Math.min(svgHeight, MAX_GRID_HEIGHT);
+  // 화면에 표시할 뷰포트 높이: canvasOuter의 실제 높이 기준 (padding 32 제외)
+  const viewHeight = Math.min(svgHeight, canvasAreaHeight > 0 ? canvasAreaHeight - 32 : MAX_GRID_HEIGHT);
 
   const storageKey = `pixelgrid_${pageId}`;
   const guideKey   = 'guide_shown_v2';
@@ -405,7 +407,7 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
         </View>
 
         {/* ── 픽셀 그리드 (목업: white 카드, rounded-[40px], border-12 white) ── */}
-        <View style={styles.canvasOuter}>
+        <View style={styles.canvasOuter} onLayout={(e) => setCanvasAreaHeight(e.nativeEvent.layout.height)}>
           <View style={[styles.canvasInner, { height: viewHeight }]}>
             <ScrollView
               horizontal
