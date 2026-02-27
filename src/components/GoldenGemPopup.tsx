@@ -132,6 +132,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     alignItems: 'center',
     zIndex: 999,
+    elevation: 20, // Android: canvasInner(elevation:8)보다 높아야 위에 표시됨
   },
   gemWrapper: {
     width: GEM_SIZE,

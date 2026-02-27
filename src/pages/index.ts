@@ -885,6 +885,953 @@ function makeDragon(): number[][] {
   );
 }
 
+/* ── 추가 도안 색상 팔레트 (20x20) ── */
+const DOG_COLORS       = { 1: '#d4a574', 2: '#c4956a', 3: '#8b6347', 4: '#1e1e1e', 5: '#fda4af' } as Record<number,string>;
+const RABBIT_COLORS    = { 1: '#f1f5f9', 2: '#e2e8f0', 3: '#fda4af', 4: '#1e1e1e' } as Record<number,string>;
+const BEAR_COLORS      = { 1: '#d4a574', 2: '#b45309', 3: '#fef3c7', 4: '#1e1e1e', 5: '#f1f5f9' } as Record<number,string>;
+const BIRD_COLORS      = { 1: '#60a5fa', 2: '#3b82f6', 3: '#fbbf24', 4: '#1e1e1e', 5: '#f1f5f9' } as Record<number,string>;
+const TULIP_COLORS     = { 1: '#f472b6', 2: '#ec4899', 3: '#22c55e', 4: '#16a34a' } as Record<number,string>;
+const CACTUS_COLORS    = { 1: '#22c55e', 2: '#16a34a', 3: '#f472b6', 4: '#d4a574' } as Record<number,string>;
+const HOUSE_COLORS     = { 1: '#ef4444', 2: '#dc2626', 3: '#f5f5f4', 4: '#d4a574', 5: '#60a5fa', 6: '#fbbf24' } as Record<number,string>;
+const UMBRELLA_COLORS  = { 1: '#f472b6', 2: '#60a5fa', 3: '#fbbf24', 4: '#4ade80', 5: '#a78bfa', 6: '#64748b' } as Record<number,string>;
+const BALLOON_COLORS   = { 1: '#f472b6', 2: '#fb923c', 3: '#fbbf24', 4: '#4ade80', 5: '#60a5fa', 6: '#d4a574' } as Record<number,string>;
+const ICECREAM_COLORS  = { 1: '#fda4af', 2: '#f472b6', 3: '#d4a574', 4: '#fbbf24', 5: '#93c5fd' } as Record<number,string>;
+const WATERMELON_COLORS = { 1: '#4ade80', 2: '#22c55e', 3: '#f87171', 4: '#1e1e1e' } as Record<number,string>;
+const CHERRY_COLORS    = { 1: '#dc2626', 2: '#991b1b', 3: '#22c55e', 4: '#16a34a' } as Record<number,string>;
+const STRAWBERRY_COLORS = { 1: '#ef4444', 2: '#dc2626', 3: '#22c55e', 4: '#fbbf24', 5: '#f1f5f9' } as Record<number,string>;
+const LIGHTBULB_COLORS = { 1: '#fef08a', 2: '#fbbf24', 3: '#94a3b8', 4: '#64748b', 5: '#fde68a' } as Record<number,string>;
+const CAR_COLORS       = { 1: '#ef4444', 2: '#dc2626', 3: '#93c5fd', 4: '#1e1e1e', 5: '#475569', 6: '#fbbf24' } as Record<number,string>;
+const DRAGONFLY_COLORS = { 1: '#22d3ee', 2: '#67e8f9', 3: '#0891b2', 4: '#1e1e1e' } as Record<number,string>;
+const MUSHROOM_COLORS  = { 1: '#ef4444', 2: '#f1f5f9', 3: '#d4a574', 4: '#22c55e' } as Record<number,string>;
+const CLOVER_COLORS    = { 1: '#4ade80', 2: '#22c55e', 3: '#16a34a', 4: '#fbbf24' } as Record<number,string>;
+
+/* ── 추가 도안 색상 팔레트 (25x25) ── */
+const WHALE_COLORS     = { 1: '#1e1e1e', 2: '#3b82f6', 3: '#f1f5f9', 4: '#60a5fa', 5: '#e0f2fe' } as Record<number,string>;
+const FOX_COLORS       = { 1: '#f97316', 2: '#ea580c', 3: '#f1f5f9', 4: '#1e1e1e', 5: '#fbbf24' } as Record<number,string>;
+const OWL_COLORS       = { 1: '#92400e', 2: '#b45309', 3: '#fef3c7', 4: '#fbbf24', 5: '#1e1e1e', 6: '#22c55e' } as Record<number,string>;
+const UNICORN_COLORS   = { 1: '#f1f5f9', 2: '#e2e8f0', 3: '#fda4af', 4: '#fbbf24', 5: '#c4b5fd', 6: '#6ee7b7', 7: '#93c5fd' } as Record<number,string>;
+const GOLDFISH_COLORS  = { 1: '#f97316', 2: '#fb923c', 3: '#fbbf24', 4: '#1e1e1e', 5: '#fed7aa' } as Record<number,string>;
+const LIGHTHOUSE_COLORS = { 1: '#f1f5f9', 2: '#ef4444', 3: '#1e293b', 4: '#fbbf24', 5: '#60a5fa', 6: '#22c55e' } as Record<number,string>;
+const LOTUS_COLORS     = { 1: '#fda4af', 2: '#f472b6', 3: '#fb7185', 4: '#22c55e', 5: '#f1f5f9', 6: '#fbbf24' } as Record<number,string>;
+const PLANET_COLORS    = { 1: '#7c3aed', 2: '#8b5cf6', 3: '#c4b5fd', 4: '#fbbf24', 5: '#f97316', 6: '#0f172a', 7: '#60a5fa' } as Record<number,string>;
+const JELLYFISH_COLORS = { 1: '#c4b5fd', 2: '#a78bfa', 3: '#7c3aed', 4: '#f9a8d4', 5: '#e0e7ff' } as Record<number,string>;
+const PHOENIX_COLORS   = { 1: '#f97316', 2: '#fbbf24', 3: '#ef4444', 4: '#dc2626', 5: '#0f172a', 6: '#fde68a' } as Record<number,string>;
+const PANDA_COLORS     = { 1: '#f1f5f9', 2: '#1e1e1e', 3: '#fda4af', 4: '#e2e8f0' } as Record<number,string>;
+const ELEPHANT_COLORS  = { 1: '#94a3b8', 2: '#64748b', 3: '#fef3c7', 4: '#1e1e1e', 5: '#cbd5e1' } as Record<number,string>;
+const KOIFISH_COLORS   = { 1: '#ef4444', 2: '#f97316', 3: '#f1f5f9', 4: '#1e1e1e', 5: '#fbbf24', 6: '#475569' } as Record<number,string>;
+const TREEHOUSE_COLORS = { 1: '#92400e', 2: '#b45309', 3: '#22c55e', 4: '#16a34a', 5: '#d4a574', 6: '#ef4444', 7: '#60a5fa' } as Record<number,string>;
+const PRINCESS_COLORS  = { 1: '#fda4af', 2: '#f9a8d4', 3: '#fbbf24', 4: '#f1f5f9', 5: '#c4b5fd', 6: '#ec4899', 7: '#1e1e1e' } as Record<number,string>;
+const SEAHORSE_COLORS  = { 1: '#f97316', 2: '#fb923c', 3: '#fbbf24', 4: '#22c55e', 5: '#1e1e1e' } as Record<number,string>;
+const CRYSTAL_COLORS   = { 1: '#e0f2fe', 2: '#67e8f9', 3: '#22d3ee', 4: '#a5f3fc', 5: '#f0f9ff', 6: '#0891b2' } as Record<number,string>;
+const DEER_COLORS      = { 1: '#b45309', 2: '#d97706', 3: '#f1f5f9', 4: '#92400e', 5: '#1e1e1e', 6: '#22c55e' } as Record<number,string>;
+
+/* ── 새 20x20 생성 함수 ── */
+
+/** 강아지: 귀 + 둥근 얼굴 + 눈 + 코 + 볼터치 */
+function makeDog(): number[][] {
+  const size = 20, cx = 9.5, cy = 9;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      const lex = (x - 4) / 2.5, ley = (y - 10) / 5;
+      if (lex * lex + ley * ley < 1) return 2;
+      const rex = (x - 15.5) / 2.5, rey = (y - 10) / 5;
+      if (rex * rex + rey * rey < 1) return 2;
+      const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2);
+      if (dist > 8) return 0;
+      if (Math.sqrt((x - 7) ** 2 + (y - 8) ** 2) < 1.1) return 4;
+      if (Math.sqrt((x - 12) ** 2 + (y - 8) ** 2) < 1.1) return 4;
+      const nx = (x - cx) / 2.5, ny = (y - 11.5) / 1.5;
+      if (nx * nx + ny * ny < 1) return 3;
+      if (Math.sqrt((x - 6.5) ** 2 + (y - 11.5) ** 2) < 1.5) return 5;
+      if (Math.sqrt((x - 12.5) ** 2 + (y - 11.5) ** 2) < 1.5) return 5;
+      return dist < 4.5 ? 2 : 1;
+    })
+  );
+}
+
+/** 토끼: 긴 귀 + 타원 얼굴 + 눈 + 코 */
+function makeRabbit(): number[][] {
+  const size = 20, cx = 9.5, cy = 13;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      const le1x = (x - 6) / 1.8, le1y = (y - 4.5) / 5;
+      if (le1x * le1x + le1y * le1y < 1) {
+        const li1x = (x - 6) / 0.9, li1y = (y - 4.5) / 3.5;
+        return li1x * li1x + li1y * li1y < 1 ? 3 : 1;
+      }
+      const re1x = (x - 13.5) / 1.8, re1y = (y - 4.5) / 5;
+      if (re1x * re1x + re1y * re1y < 1) {
+        const ri1x = (x - 13.5) / 0.9, ri1y = (y - 4.5) / 3.5;
+        return ri1x * ri1x + ri1y * ri1y < 1 ? 3 : 1;
+      }
+      const fx = (x - cx) / 6, fy = (y - cy) / 6;
+      if (fx * fx + fy * fy > 1) return 0;
+      if (Math.sqrt((x - 7.5) ** 2 + (y - 12) ** 2) < 1) return 4;
+      if (Math.sqrt((x - 12) ** 2 + (y - 12) ** 2) < 1) return 4;
+      if (pip(x, y, [[9, 14.5], [10, 14.5], [9.5, 15.5]])) return 3;
+      if (Math.sqrt((x - 6.5) ** 2 + (y - 14) ** 2) < 1.5) return 2;
+      if (Math.sqrt((x - 13) ** 2 + (y - 14) ** 2) < 1.5) return 2;
+      return 1;
+    })
+  );
+}
+
+/** 곰: 귀 + 얼굴 + 눈 + 주둥이 */
+function makeBear(): number[][] {
+  const size = 20, cx = 9.5, cy = 10;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      const ld = Math.sqrt((x - 5) ** 2 + (y - 4) ** 2);
+      if (ld < 2.8) return ld < 1.6 ? 3 : 1;
+      const rd = Math.sqrt((x - 14.5) ** 2 + (y - 4) ** 2);
+      if (rd < 2.8) return rd < 1.6 ? 3 : 1;
+      const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2);
+      if (dist > 8.5) return 0;
+      if (Math.sqrt((x - 7.5) ** 2 + (y - 9) ** 2) < 1.1) return 4;
+      if (Math.sqrt((x - 12) ** 2 + (y - 9) ** 2) < 1.1) return 4;
+      const mx = (x - cx) / 4, my = (y - 12.5) / 2.5;
+      if (mx * mx + my * my < 1) return 3;
+      const nx = (x - cx) / 2.5, ny = (y - 11.8) / 1.5;
+      if (nx * nx + ny * ny < 1) return 4;
+      if (Math.sqrt((x - 7) ** 2 + (y - 8.5) ** 2) < 0.45) return 5;
+      if (Math.sqrt((x - 11.5) ** 2 + (y - 8.5) ** 2) < 0.45) return 5;
+      return dist < 5 ? 2 : 1;
+    })
+  );
+}
+
+/** 새: 몸 + 날개 + 부리 + 눈 */
+function makeBird(): number[][] {
+  const size = 20, cx = 9.5, cy = 11;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (pip(x, y, [[6, 13], [2, 18], [8, 16]])) return 2;
+      if (pip(x, y, [[7, 8], [9.5, 3], [13, 6], [10, 9]])) return 1;
+      const bx = (x - cx) / 5.5, by = (y - cy) / 5;
+      if (bx * bx + by * by > 1) return 0;
+      const ey = Math.sqrt((x - 11) ** 2 + (y - 9.5) ** 2);
+      if (ey < 1.2) return ey < 0.5 ? 5 : 4;
+      if (pip(x, y, [[13, 9.5], [16, 10], [13, 11]])) return 3;
+      const wx = (x - cx) / 3, wy = (y - 12) / 3;
+      if (wx * wx + wy * wy < 1) return 5;
+      return 2;
+    })
+  );
+}
+
+/** 튤립: 3장 꽃잎 + 줄기 + 잎 */
+function makeTulip(): number[][] {
+  const size = 20, cx = 9.5;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (x >= 9 && x <= 11 && r >= 12 && r <= 18) return 3;
+      if (pip(x, y, [[9, 15], [4, 11], [5, 16]])) return 4;
+      if (pip(x, y, [[11, 15], [16, 11], [15, 16]])) return 4;
+      const lp = (x - 6.5) / 2.5, lpy = (y - 7) / 5;
+      if (lp * lp + lpy * lpy < 1) return 1;
+      const cp = (x - cx) / 2.5, cpy = (y - 5.5) / 6;
+      if (cp * cp + cpy * cpy < 1) return 2;
+      const rp = (x - 13) / 2.5, rpy = (y - 7) / 5;
+      if (rp * rp + rpy * rpy < 1) return 1;
+      return 0;
+    })
+  );
+}
+
+/** 선인장: 몸체 + 두 팔 + 꽃 + 화분 */
+function makeCactus(): number[][] {
+  const size = 20, cx = 9.5;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (r >= 16 && r <= 19) {
+        if (pip(x, y, [[5, 16], [15, 16], [14, 19], [6, 19]])) return 4;
+        return 0;
+      }
+      if (r >= 8 && r <= 12 && x >= 4 && x <= 8) return 2;
+      if (r >= 6 && r <= 10 && x >= 3 && x <= 5.5) return 2;
+      if (r >= 7 && r <= 11 && x >= 12 && x <= 16) return 2;
+      if (r >= 5 && r <= 9 && x >= 14 && x <= 16.5) return 2;
+      if (x >= 8 && x <= 12 && r >= 2 && r <= 16) return 1;
+      if (Math.sqrt((x - cx) ** 2 + (y - 2.5) ** 2) < 1.5) return 3;
+      return 0;
+    })
+  );
+}
+
+/** 집: 지붕 + 몸체 + 문 + 창문 */
+function makeHouse(): number[][] {
+  const size = 20;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (r >= 2 && r <= 7 && c >= 14 && c <= 15) return 4;
+      if (r >= 3 && r <= 9 && pip(x, y, [[1, 9], [9.5, 2], [18, 9]])) {
+        return r <= 4 ? 2 : 1;
+      }
+      if (r >= 9 && r <= 19 && x >= 2 && x <= 18) {
+        if (r >= 13 && x >= 8 && x <= 12) return 4;
+        if (r >= 10 && r <= 13 && x >= 3 && x <= 6) return 5;
+        if (r >= 10 && r <= 13 && x >= 14 && x <= 17) return 5;
+        return 3;
+      }
+      if (Math.sqrt((x - 14.5) ** 2 + (y - 1.5) ** 2) < 1) return 6;
+      return 0;
+    })
+  );
+}
+
+/** 우산: 섹션 반원 + 손잡이 */
+function makeUmbrella(): number[][] {
+  const size = 20, cx = 9.5;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (x >= 9 && x <= 10.5 && r >= 10 && r <= 17) return 6;
+      const hookD = Math.sqrt((x - 7.5) ** 2 + (y - 17) ** 2);
+      if (hookD > 1.5 && hookD < 2.5 && y >= 16 && x < 9) return 6;
+      const dx = x - cx, dy = y - 8;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dy > 0 || dist > 9 || dist < 0.5) return 0;
+      const angle = ((Math.atan2(dy, dx) * 180 / Math.PI) + 360) % 360;
+      if (angle < 180) return 0;
+      const section = Math.floor((angle - 180) / 30);
+      return ([1, 2, 3, 4, 5, 2] as const)[section % 6];
+    })
+  );
+}
+
+/** 열기구: 세로 줄무늬 타원 + 바구니 */
+function makeBalloon(): number[][] {
+  const size = 20, cx = 9.5;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (r >= 15 && r <= 18 && x >= 8 && x <= 12) return 6;
+      if (x >= 9 && x <= 9.5 && r >= 13 && r <= 15) return 4;
+      if (x >= 10 && x <= 10.5 && r >= 13 && r <= 15) return 4;
+      const bx = (x - cx) / 7, by = (y - 7.5) / 8;
+      if (bx * bx + by * by > 1) return 0;
+      const angle = ((Math.atan2(by, bx) * 180 / Math.PI) + 360) % 360;
+      const section = Math.floor(angle / 60);
+      return ([1, 2, 3, 4, 5, 1] as const)[section % 6];
+    })
+  );
+}
+
+/** 아이스크림: 콘 + 스쿱 3단 */
+function makeIceCream(): number[][] {
+  const size = 20, cx = 9.5;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (pip(x, y, [[5, 11], [14.5, 11], [9.5, 19]])) {
+        return (r + c) % 4 < 2 ? 3 : 4;
+      }
+      const s1d = Math.sqrt((x - cx) ** 2 + (y - 7) ** 2);
+      if (s1d < 5) {
+        if (Math.sqrt((x - 8) ** 2 + (y - 5) ** 2) < 1.5) return 5;
+        return s1d < 3 ? 2 : 1;
+      }
+      if (Math.sqrt((x - 6.5) ** 2 + (y - 8) ** 2) < 3) return 3;
+      if (Math.sqrt((x - 12.5) ** 2 + (y - 8) ** 2) < 3) return 4;
+      return 0;
+    })
+  );
+}
+
+/** 수박: 반원 + 껍질 + 과육 + 씨 */
+function makeWatermelon(): number[][] {
+  const size = 20, cx = 9.5, cy = 19;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      const dx = x - cx, dy = y - cy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dy > 0 || dist > 14.5) return 0;
+      if (dist > 12.5) return 2;
+      if (dist > 11.5) return 1;
+      const seeds: [number,number][] = [[7.5, 15], [11.5, 14], [9.5, 12], [6, 12], [13, 12]];
+      for (const [sx, sy] of seeds) {
+        if (Math.sqrt((x - sx) ** 2 + (y - sy) ** 2) < 0.6) return 4;
+      }
+      return 3;
+    })
+  );
+}
+
+/** 체리: 두 원 + 줄기 + 잎 */
+function makeCherry(): number[][] {
+  const size = 20;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      const s1X = 7 + Math.sin((r - 3) * 0.5) * 0.8;
+      if (r >= 3 && r <= 10 && Math.abs(x - s1X) < 0.7) return 4;
+      const s2X = 12.5 + Math.sin((r - 4) * 0.5) * 0.8;
+      if (r >= 4 && r <= 11 && Math.abs(x - s2X) < 0.7) return 4;
+      if (r >= 8 && r <= 9 && x >= 7 && x <= 12.5) return 4;
+      const lx = (x - 9.5) / 3, ly = (y - 7.5) / 2;
+      if (lx * lx + ly * ly < 1) return 3;
+      const c1d = Math.sqrt((x - 6) ** 2 + (y - 14) ** 2);
+      if (c1d < 4) return c1d < 1.5 ? 2 : 1;
+      const c2d = Math.sqrt((x - 13.5) ** 2 + (y - 15) ** 2);
+      if (c2d < 4) return c2d < 1.5 ? 2 : 1;
+      return 0;
+    })
+  );
+}
+
+/** 딸기: 심장형 + 씨 + 잎 */
+function makeStrawberry(): number[][] {
+  const size = 20, cx = 9.5;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (r >= 2 && r <= 5) {
+        if (pip(x, y, [[7, 5], [5.5, 2], [9.5, 4]])) return 3;
+        if (pip(x, y, [[12, 5], [14, 2], [9.5, 4]])) return 3;
+        if (pip(x, y, [[9, 5], [9.5, 2.5], [10.5, 5]])) return 3;
+      }
+      const sx = (x - cx) / 6.5, sy = (y - 11.5) / 7;
+      if (sx * sx + sy * sy > 1 || r < 5) return 0;
+      const seeds: [number,number][] = [[7.5, 9], [11.5, 9], [9.5, 11], [7, 12.5], [12.5, 12.5], [9.5, 14]];
+      for (const [sx2, sy2] of seeds) {
+        if (Math.sqrt((x - sx2) ** 2 + (y - sy2) ** 2) < 0.5) return 5;
+      }
+      return y < 9 ? 2 : 1;
+    })
+  );
+}
+
+/** 전구: 유리구 + 소켓 + 빛 */
+function makeLightbulb(): number[][] {
+  const size = 20, cx = 9.5;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (r >= 14 && r <= 17 && x >= 7 && x <= 12) {
+        return (r - 14) % 2 === 0 ? 3 : 4;
+      }
+      if (r >= 17 && r <= 19 && x >= 8 && x <= 11) return 4;
+      const dist = Math.sqrt((x - cx) ** 2 + (y - 8) ** 2);
+      if (dist > 7.5 || r >= 14) return 0;
+      if (r >= 9 && r <= 13 && Math.abs(x - cx) < 0.6) return 3;
+      if (r === 9 && x >= 7 && x <= 12) return 3;
+      if (dist < 2.5) return 1;
+      if (dist < 4.5) return 2;
+      return 5;
+    })
+  );
+}
+
+/** 자동차: 차체 + 바퀴 + 창문 */
+function makeCar(): number[][] {
+  const size = 20;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      const w1d = Math.sqrt((x - 5) ** 2 + (y - 15) ** 2);
+      if (w1d < 3) return w1d < 1.5 ? 5 : 4;
+      const w2d = Math.sqrt((x - 14.5) ** 2 + (y - 15) ** 2);
+      if (w2d < 3) return w2d < 1.5 ? 5 : 4;
+      if (r >= 6 && r <= 11 && x >= 4.5 && x <= 16) {
+        if (pip(x, y, [[13, 7], [15, 9], [15, 11], [13, 11]])) return 3;
+        if (pip(x, y, [[4.5, 7], [6.5, 7], [6.5, 11], [4.5, 11]])) return 3;
+        return 1;
+      }
+      if (r >= 11 && r <= 14 && x >= 2 && x <= 18) return 2;
+      if (r >= 11 && r <= 13 && x >= 16 && x <= 18) return 6;
+      return 0;
+    })
+  );
+}
+
+/** 잠자리: 몸 + 4날개 */
+function makeDragonfly(): number[][] {
+  const size = 20, cx = 9.5, cy = 10;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      const bx = (x - cx) / 1.5, by = (y - cy) / 9;
+      if (bx * bx + by * by < 1) {
+        if (y < 3.5) return 4;
+        return Math.floor(y / 2) % 2 === 0 ? 1 : 3;
+      }
+      const hd = Math.sqrt((x - cx) ** 2 + (y - 2) ** 2);
+      if (hd < 2.5) {
+        if (Math.sqrt((x - 8) ** 2 + (y - 2) ** 2) < 1) return 3;
+        if (Math.sqrt((x - 11) ** 2 + (y - 2) ** 2) < 1) return 3;
+        return 1;
+      }
+      if ((x - 5.5) ** 2 / 16 + (y - 7) ** 2 / 6.25 < 1) return 2;
+      if ((x - 13.5) ** 2 / 16 + (y - 7) ** 2 / 6.25 < 1) return 2;
+      if ((x - 5) ** 2 / 12.25 + (y - 11) ** 2 / 4 < 1) return 2;
+      if ((x - 14) ** 2 / 12.25 + (y - 11) ** 2 / 4 < 1) return 2;
+      return 0;
+    })
+  );
+}
+
+/** 버섯: 둥근 갓 + 흰 점 + 줄기 */
+function makeMushroom(): number[][] {
+  const size = 20, cx = 9.5;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (r >= 13 && r <= 18 && x >= 7 && x <= 12.5) return 3;
+      if (r === 19 && x >= 4 && x <= 16) return 4;
+      const dist = Math.sqrt((x - cx) ** 2 + (y - 11) ** 2);
+      if (dist > 9.5 || y > 13.5) return 0;
+      const dots: [number,number][] = [[6, 7], [13, 6], [9.5, 4], [5, 11], [14.5, 9]];
+      for (const [dx2, dy2] of dots) {
+        if (Math.sqrt((x - dx2) ** 2 + (y - dy2) ** 2) < 1.5) return 2;
+      }
+      return 1;
+    })
+  );
+}
+
+/** 네잎클로버: 4잎 + 줄기 */
+function makeClover(): number[][] {
+  const size = 20, cx = 9.5, cy = 9.5;
+  return Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (x >= 9 && x <= 10.5 && r >= 14 && r <= 19) {
+        return Math.sin((r - 14) * 2) > 0 ? 2 : 3;
+      }
+      const d0 = Math.sqrt((x - cx) ** 2 + (y - 5.5) ** 2);
+      const d1 = Math.sqrt((x - cx) ** 2 + (y - 13.5) ** 2);
+      const d2 = Math.sqrt((x - 5.5) ** 2 + (y - cy) ** 2);
+      const d3 = Math.sqrt((x - 13.5) ** 2 + (y - cy) ** 2);
+      const minD = Math.min(d0, d1, d2, d3);
+      if (minD < 4) return minD < 1.5 ? 3 : 1;
+      if (Math.sqrt((x - cx) ** 2 + (y - cy) ** 2) < 2) return 4;
+      return 0;
+    })
+  );
+}
+
+/* ── 새 25x25 생성 함수 ── */
+
+/** 고래: 타원 몸 + 꼬리 + 지느러미 */
+function makeWhale(): number[][] {
+  const S = 25, cx = 11, cy = 13;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (Math.sqrt((x - cx) ** 2 + (y - 2.5) ** 2) < 2.5) return 5;
+      if (pip(x, y, [[19, 9], [24, 6], [24, 10], [22, 13]])) return 4;
+      if (pip(x, y, [[19, 16], [24, 15], [24, 19], [22, 13]])) return 4;
+      if (pip(x, y, [[7, 17], [3, 22], [9, 19]])) return 2;
+      const bx = (x - cx) / 10, by = (y - cy) / 7;
+      if (bx * bx + by * by > 1) return 0;
+      if (Math.sqrt((x - 6) ** 2 + (y - 10) ** 2) < 1.2) return 1;
+      const wx = (x - cx) / 8, wy = (y - 15.5) / 3.5;
+      if (wx * wx + wy * wy < 1) return 3;
+      return 2;
+    })
+  );
+}
+
+/** 여우: 삼각 귀 + 타원 얼굴 + 무늬 */
+function makeFox(): number[][] {
+  const S = 25, cx = 12.5, cy = 14;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      const tx = (x - 20) / 4.5, ty = (y - 17) / 6;
+      if (tx * tx + ty * ty < 1) {
+        const ti = (x - 20) / 3, tiy = (y - 17) / 4.5;
+        return ti * ti + tiy * tiy < 1 ? 5 : 1;
+      }
+      if (pip(x, y, [[4, 13], [7, 4], [10, 13]])) {
+        if (pip(x, y, [[5.5, 12], [7, 6], [8.5, 12]])) return 2;
+        return 1;
+      }
+      if (pip(x, y, [[15, 13], [18, 4], [21, 13]])) {
+        if (pip(x, y, [[16.5, 12], [18, 6], [19.5, 12]])) return 2;
+        return 1;
+      }
+      const fx = (x - cx) / 9, fy = (y - cy) / 8;
+      if (fx * fx + fy * fy > 1) return 0;
+      if (Math.sqrt((x - 9) ** 2 + (y - 12) ** 2) < 1.3) return 4;
+      if (Math.sqrt((x - 16) ** 2 + (y - 12) ** 2) < 1.3) return 4;
+      if (pip(x, y, [[11.5, 15.5], [13.5, 15.5], [12.5, 17]])) return 4;
+      const lm = (x - 8.5) / 3.5, lmy = (y - 16) / 2.5;
+      if (lm * lm + lmy * lmy < 1) return 3;
+      const rm = (x - 16.5) / 3.5, rmy = (y - 16) / 2.5;
+      if (rm * rm + rmy * rmy < 1) return 3;
+      return 1;
+    })
+  );
+}
+
+/** 올빼미: 둥근 몸 + 큰 눈 + 날개 + 가지 */
+function makeOwl(): number[][] {
+  const S = 25, cx = 12.5, cy = 13;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (r >= 22 && r <= 23 && x >= 2 && x <= 23) return 6;
+      if (r >= 21 && r <= 22) {
+        if ((x >= 9 && x <= 10) || (x >= 12 && x <= 13) || (x >= 15 && x <= 16)) return 3;
+      }
+      if (pip(x, y, [[8, 7], [9.5, 3], [11, 7]])) return 1;
+      if (pip(x, y, [[14, 7], [15.5, 3], [17, 7]])) return 1;
+      const bx = (x - cx) / 8, by = (y - cy) / 10;
+      if (bx * bx + by * by > 1) return 0;
+      if (bx * bx + by * by > 0.7 && y > cy) return 2;
+      const ley = Math.sqrt((x - 9.5) ** 2 + (y - 11) ** 2);
+      const rey = Math.sqrt((x - 15.5) ** 2 + (y - 11) ** 2);
+      if (ley < 3.5) return ley < 1 ? 5 : ley < 2 ? 4 : 3;
+      if (rey < 3.5) return rey < 1 ? 5 : rey < 2 ? 4 : 3;
+      if (pip(x, y, [[11.5, 14.5], [13.5, 14.5], [12.5, 16.5]])) return 4;
+      return 1;
+    })
+  );
+}
+
+/** 유니콘: 말 머리 + 뿔 + 갈기 */
+function makeUnicorn(): number[][] {
+  const S = 25, cx = 13;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (pip(x, y, [[10, 6], [13, 1], [16, 6]])) {
+        return Math.floor(y) % 2 === 0 ? 4 : 3;
+      }
+      if (pip(x, y, [[8, 8], [10, 5], [12, 8]])) return 3;
+      const m1x = (x - 7) / 4, m1y = (y - 12) / 7;
+      if (m1x * m1x + m1y * m1y < 1) return 6;
+      const m2x = (x - 5.5) / 3, m2y = (y - 14) / 5;
+      if (m2x * m2x + m2y * m2y < 1) return 7;
+      const m3x = (x - 6) / 2.5, m3y = (y - 10) / 3.5;
+      if (m3x * m3x + m3y * m3y < 1) return 5;
+      const hd = Math.sqrt((x - cx) ** 2 + (y - 11) ** 2);
+      if (hd > 8.5) return 0;
+      if (Math.sqrt((x - 10) ** 2 + (y - 10) ** 2) < 1.3) {
+        return Math.sqrt((x - 10) ** 2 + (y - 10) ** 2) < 0.5 ? 6 : 2;
+      }
+      const nx = (x - cx) / 3.5, ny = (y - 15) / 2;
+      if (nx * nx + ny * ny < 1) return 3;
+      return 1;
+    })
+  );
+}
+
+/** 금붕어: 화려한 지느러미 + 비늘 */
+function makeGoldfish(): number[][] {
+  const S = 25, cx = 11, cy = 12.5;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (pip(x, y, [[18, 8], [24, 5], [24, 12], [20, 12]])) return 2;
+      if (pip(x, y, [[18, 17], [24, 14], [24, 21], [20, 12]])) return 1;
+      if (pip(x, y, [[8, 12.5], [5, 8], [3, 14], [7, 17]])) {
+        return (r + c) % 2 === 0 ? 1 : 2;
+      }
+      if (pip(x, y, [[7, 9], [9, 5], [15, 7], [14, 9]])) return 5;
+      const bx = (x - cx) / 9, by = (y - cy) / 6;
+      if (bx * bx + by * by > 1) return 0;
+      const ey = Math.sqrt((x - 4.5) ** 2 + (y - 11) ** 2);
+      if (ey < 1.8) return ey < 0.7 ? 4 : 3;
+      const wx = (x - cx) / 7, wy = (y - 14.5) / 3;
+      if (wx * wx + wy * wy < 1) return 3;
+      return (r + c) % 4 < 2 ? 1 : 2;
+    })
+  );
+}
+
+/** 등대: 줄무늬 탑 + 불빛 + 파도 */
+function makeLighthouse(): number[][] {
+  const S = 25;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (r >= 21) return 5;
+      if (r >= 18 && r <= 20 && x >= 3 && x <= 22) return 3;
+      if (r >= 5 && r <= 18) {
+        const w = 4.5 - (18 - r) * 0.12;
+        if (Math.abs(x - 12.5) < w) {
+          return (r % 4 < 2) ? 1 : 2;
+        }
+      }
+      const lensD = Math.sqrt((x - 12.5) ** 2 + (y - 5) ** 2);
+      if (lensD < 3.5) return lensD < 2 ? 4 : 3;
+      if (r >= 1 && r <= 3 && Math.abs(x - 12.5) < 1) return 3;
+      const lAngle = Math.abs(Math.atan2(y - 5, x - 12.5) * 180 / Math.PI);
+      if ((lAngle < 30 || lAngle > 150)) {
+        const ld = Math.sqrt((x - 12.5) ** 2 + (y - 5) ** 2);
+        if (ld > 3.5 && ld < 12) return 4;
+      }
+      if (r >= 3 && r <= 4 && Math.abs(x - 12.5) < 5) return 3;
+      return 0;
+    })
+  );
+}
+
+/** 연꽃: 층층 꽃잎 + 연잎 */
+function makeLotus(): number[][] {
+  const S = 25, cx = 12.5, cy = 12;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (y >= 20) {
+        if (Math.sqrt((x - 7) ** 2 + (y - 22) ** 2) < 4.5) return 4;
+        if (Math.sqrt((x - 18) ** 2 + (y - 21.5) ** 2) < 4) return 4;
+        return 0;
+      }
+      const dx = x - cx, dy = y - cy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const angle = ((Math.atan2(dy, dx) * 180 / Math.PI) + 360) % 360;
+      if (dist < 2) return 6;
+      if (dist < 3.5) return 5;
+      if (dist < 7) {
+        return Math.sin(angle * 4 * Math.PI / 180) > 0.4 ? 2 : 1;
+      }
+      if (dist < 11) {
+        return Math.sin((angle * 4 + 22.5) * Math.PI / 180) > 0.3 ? 3 : 4;
+      }
+      return 0;
+    })
+  );
+}
+
+/** 행성: 원 + 띠 + 고리 + 별 */
+function makePlanet(): number[][] {
+  const S = 25, cx = 11, cy = 13;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      const stars: [number,number][] = [[2, 3], [20, 2], [22, 8], [1, 15], [23, 18], [3, 20]];
+      for (const [sx, sy] of stars) {
+        if (Math.sqrt((x - sx) ** 2 + (y - sy) ** 2) < 0.7) return 4;
+      }
+      const ringX = (x - cx) / 14, ringY = (y - cy) / 3.5;
+      if (ringX * ringX + ringY * ringY < 1) {
+        const inner = (x - cx) / 11, innerY = (y - cy) / 2.5;
+        if (inner * inner + innerY * innerY > 1) return 5;
+      }
+      const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2);
+      if (dist > 9) return 6;
+      const band = Math.floor((dist + ((Math.atan2(y - cy, x - cx) * 180 / Math.PI + 360) % 360) * 0.02) % 4);
+      return [1, 2, 3, 7][band];
+    })
+  );
+}
+
+/** 해파리: 반원 + 촉수 */
+function makeJellyfish(): number[][] {
+  const S = 25, cx = 12.5, cy = 9;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      const tentacles = [7, 9.5, 12, 14.5, 17];
+      for (const tx of tentacles) {
+        const wave = Math.sin((y - 14) * 0.4) * 1.5;
+        if (Math.abs(x - tx - wave) < 0.8 && y >= 14 && y <= 24) {
+          const t = (y - 14) / 10;
+          return t > 0.7 ? 3 : t > 0.4 ? 2 : 1;
+        }
+      }
+      const dx = x - cx, dy = y - cy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dy > 0 || dist > 9) return 0;
+      if (dist > 7) return 2;
+      if (dist > 4) return 1;
+      if (dist < 3) return 5;
+      return 4;
+    })
+  );
+}
+
+/** 불사조: 화염 날개 + 꼬리 */
+function makePhoenix(): number[][] {
+  const S = 25, cx = 12.5, cy = 13;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (r >= 16 && r <= 24) {
+        const tx = cx + Math.sin((y - 16) * 0.4) * 3;
+        if (Math.abs(x - tx) < 1.5 - (y - 16) * 0.07) {
+          return Math.floor(y) % 3 === 0 ? 3 : 2;
+        }
+      }
+      if (pip(x, y, [[3, 15], [1, 8], [7, 5], [10, 12]])) {
+        return (y - 8) / 7 > 0.7 ? 2 : 1;
+      }
+      if (pip(x, y, [[22, 15], [24, 8], [18, 5], [15, 12]])) {
+        return (y - 8) / 7 > 0.7 ? 2 : 1;
+      }
+      if (pip(x, y, [[1, 8], [0, 4], [4, 6]])) return 3;
+      if (pip(x, y, [[24, 8], [25, 4], [21, 6]])) return 3;
+      const bx = (x - cx) / 4, by = (y - cy) / 5;
+      if (bx * bx + by * by < 1) {
+        if (Math.sqrt((x - 10.5) ** 2 + (y - 11) ** 2) < 1) return 6;
+        if (Math.sqrt((x - 14.5) ** 2 + (y - 11) ** 2) < 1) return 6;
+        if (pip(x, y, [[11.5, 13], [13.5, 13], [12.5, 15]])) return 1;
+        return 2;
+      }
+      const hd = Math.sqrt((x - cx) ** 2 + (y - 9) ** 2);
+      if (hd < 4.5) return hd < 3 ? 2 : 3;
+      return 0;
+    })
+  );
+}
+
+/** 판다: 흑백 얼굴 + 눈 테 */
+function makePanda(): number[][] {
+  const S = 25, cx = 12.5, cy = 13;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (Math.sqrt((x - 6) ** 2 + (y - 5) ** 2) < 3.5) return 2;
+      if (Math.sqrt((x - 19) ** 2 + (y - 5) ** 2) < 3.5) return 2;
+      const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2);
+      if (dist > 10) return 0;
+      const lex = (x - 9) / 3, ley = (y - 11.5) / 2.5;
+      const rex = (x - 16) / 3, rey = (y - 11.5) / 2.5;
+      if (lex * lex + ley * ley < 1) {
+        const ld = Math.sqrt((x - 9) ** 2 + (y - 11.5) ** 2);
+        if (ld < 1.2) return 2;
+        if (Math.sqrt((x - 8.2) ** 2 + (y - 10.7) ** 2) < 0.5) return 1;
+        return 2;
+      }
+      if (rex * rex + rey * rey < 1) {
+        const rd = Math.sqrt((x - 16) ** 2 + (y - 11.5) ** 2);
+        if (rd < 1.2) return 2;
+        if (Math.sqrt((x - 15.2) ** 2 + (y - 10.7) ** 2) < 0.5) return 1;
+        return 2;
+      }
+      if (pip(x, y, [[11, 15.5], [14, 15.5], [12.5, 17.5]])) return 2;
+      if (Math.sqrt((x - 7.5) ** 2 + (y - 15) ** 2) < 2) return 3;
+      if (Math.sqrt((x - 17.5) ** 2 + (y - 15) ** 2) < 2) return 3;
+      if (Math.abs(x - cx) < 2 && r >= 16 && r <= 17) return 2;
+      return 1;
+    })
+  );
+}
+
+/** 코끼리: 큰 머리 + 긴 코 + 귀 */
+function makeElephant(): number[][] {
+  const S = 25, cx = 13, cy = 12;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      const rex = (x - 21) / 5.5, rey = (y - 12.5) / 7;
+      if (rex * rex + rey * rey < 1) {
+        const ri = (x - 21) / 4, riy = (y - 12.5) / 5.5;
+        return ri * ri + riy * riy < 1 ? 5 : 2;
+      }
+      for (let i = 0; i <= 8; i++) {
+        const coilX = 7 + Math.sin(i * 0.5) * 2;
+        const coilY = 17 + i;
+        if (Math.sqrt((x - coilX) ** 2 + (y - coilY) ** 2) < 1.5 && y >= 16) return 1;
+      }
+      const hx = (x - cx) / 10, hy = (y - cy) / 10;
+      if (hx * hx + hy * hy > 1) return 0;
+      const ey = Math.sqrt((x - 9) ** 2 + (y - 9) ** 2);
+      if (ey < 2.5) return ey < 0.6 ? 4 : ey < 1.5 ? 2 : 5;
+      const nx = (x - 8) / 3.5, ny = (y - 16) / 4;
+      if (nx * nx + ny * ny < 1) return 1;
+      if (pip(x, y, [[4, 19], [1, 22], [5, 21]])) return 3;
+      return 1;
+    })
+  );
+}
+
+/** 비단잉어: 화려한 지느러미 + 무늬 */
+function makeKoiFish(): number[][] {
+  const S = 25, cx = 12, cy = 12.5;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (pip(x, y, [[20, 8], [25, 5], [25, 10], [22, 12.5]])) return 1;
+      if (pip(x, y, [[20, 17], [25, 15], [25, 20], [22, 12.5]])) return 2;
+      if (pip(x, y, [[6, 16], [1, 21], [8, 19]])) {
+        return (r + c) % 3 === 0 ? 1 : 3;
+      }
+      if (pip(x, y, [[7, 9], [10, 4], [16, 8], [14, 10]])) {
+        return Math.floor(r + c) % 2 === 0 ? 4 : 5;
+      }
+      const bx = (x - cx) / 9, by = (y - cy) / 6;
+      if (bx * bx + by * by > 1) return 0;
+      const ey = Math.sqrt((x - 4.5) ** 2 + (y - 11) ** 2);
+      if (ey < 1.8) return ey < 0.7 ? 4 : 6;
+      const white = (x - cx) / 5 + (y - cy) / 4;
+      if (white > 0.3 && white < 0.8) return 3;
+      return (x + y) % 2 < 1 ? 1 : 2;
+    })
+  );
+}
+
+/** 나무집: 나무 + 작은 집 */
+function makeTreehouse(): number[][] {
+  const S = 25, cx = 12.5;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (r >= 23) return 3;
+      if (x >= 10.5 && x <= 14.5 && r >= 16 && r <= 23) return 1;
+      if (x >= 15 && x <= 15.5 && r >= 14 && r <= 19) return 5;
+      if (r >= 8 && r <= 14 && Math.abs(x - cx) < 10 - (14 - r) * 0.7) {
+        return (r + c) % 5 === 0 ? 4 : 3;
+      }
+      if (r >= 4 && r <= 10 && Math.abs(x - cx) < 7 - (10 - r) * 0.6) {
+        return (r + c) % 4 === 0 ? 4 : 3;
+      }
+      if (r >= 11 && r <= 16 && x >= 8 && x <= 17) {
+        if (r >= 11 && r <= 13 && pip(x, y, [[8, 13], [12.5, 11], [17, 13]])) return 6;
+        if (r >= 13 && r <= 16) {
+          if (r >= 14 && x >= 11 && x <= 14) return 2;
+          if (x >= 8.5 && x <= 10.5) return 7;
+          return 5;
+        }
+      }
+      return 0;
+    })
+  );
+}
+
+/** 공주: 드레스 + 왕관 + 머리 */
+function makePrincess(): number[][] {
+  const S = 25, cx = 12.5;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      if (r >= 14 && r <= 24) {
+        const w = (r - 14) * 1.2 + 3;
+        if (Math.abs(x - cx) < w) {
+          if (r === 17 || r === 20 || r === 23) return 6;
+          return Math.abs(x - cx) > w - 1.5 ? 2 : 1;
+        }
+      }
+      if (r >= 13 && r <= 14 && Math.abs(x - cx) < 3) return 3;
+      if (r >= 8 && r <= 13 && Math.abs(x - cx) < 3) return 1;
+      const hd1 = Math.sqrt((x - 8) ** 2 + (y - 11) ** 2);
+      if (hd1 < 3 && y > 6) return 7;
+      const hd2 = Math.sqrt((x - 17) ** 2 + (y - 11) ** 2);
+      if (hd2 < 3 && y > 6) return 7;
+      const hd = Math.sqrt((x - cx) ** 2 + (y - 5.5) ** 2);
+      if (hd < 4.5) {
+        if (Math.sqrt((x - 11) ** 2 + (y - 5) ** 2) < 1) return 4;
+        if (Math.sqrt((x - 14) ** 2 + (y - 5) ** 2) < 1) return 4;
+        if (r >= 7 && r <= 8 && Math.abs(x - cx) < 1.5) return 5;
+        return 4;
+      }
+      if (r >= 1 && r <= 4) {
+        const peakX = [9, 12.5, 16];
+        for (const px of peakX) {
+          if (pip(x, y, [[px - 2, 4], [px, 1], [px + 2, 4]])) return 3;
+        }
+        if (r >= 3 && r <= 4 && Math.abs(x - cx) < 5) return 3;
+      }
+      return 0;
+    })
+  );
+}
+
+/** 해마: S자 몸 + 관 + 지느러미 */
+function makeSeahorse(): number[][] {
+  const S = 25, cx = 12.5;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      const centerX = cx + Math.sin((y - 12) * 0.25) * 4;
+      const bw = Math.max(2.5 - Math.abs(y - 12) * 0.05, 0.5);
+      if (Math.abs(x - centerX) < bw && y >= 3 && y <= 22) {
+        if (y < 7) return Math.floor(y * 3) % 3 === 0 ? 3 : 1;
+        return Math.floor(y / 2) % 2 === 0 ? 1 : 2;
+      }
+      const hd = Math.sqrt((x - cx) ** 2 + (y - 5) ** 2);
+      if (hd < 4) {
+        if (Math.sqrt((x - cx + 1.5) ** 2 + (y - 4) ** 2) < 1.2) return 5;
+        return 1;
+      }
+      if (y >= 7 && y <= 15) {
+        const fx = centerX + 3 + Math.sin((y - 7) * 0.5) * 1.5;
+        if (Math.abs(x - fx) < 1 && x > centerX) return 4;
+      }
+      if (y >= 18 && y <= 23) {
+        const tr = (y - 18) * 1.5;
+        if (Math.sqrt((x - (cx - tr * 0.3)) ** 2 + (y - (20 + tr * 0.2)) ** 2) > 1 &&
+            Math.sqrt((x - (cx - tr * 0.3)) ** 2 + (y - (20 + tr * 0.2)) ** 2) < 2) return 2;
+      }
+      return 0;
+    })
+  );
+}
+
+/** 수정: 기하학적 보석 결정 */
+function makeCrystal(): number[][] {
+  const S = 25, cx = 12.5, cy = 12;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      const dx = x - cx, dy = y - cy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist > 12) return 0;
+      const angle = ((Math.atan2(dy, dx) * 180 / Math.PI) + 360) % 360;
+      if (dist < 3) return 3;
+      if (dist < 5) return Math.abs(dx) < 2 && Math.abs(dy) < 2 ? 2 : 1;
+      const sector = angle % 60;
+      const fAngle = sector > 30 ? 60 - sector : sector;
+      const fRad = fAngle * Math.PI / 180;
+      const ax = dist * Math.cos(fRad);
+      const ay = dist * Math.sin(fRad);
+      if (Math.abs(ay) < 1.8 && ax > 3 && ax < 10) return 5;
+      if (ax > 5 && ax < 8 && Math.abs(ay) < (ax - 5) * 1 && Math.abs(ay) < (8 - ax)) return 4;
+      if (dist > 9 && dist < 12 && Math.abs(ay) < 2) return dist > 10.5 ? 3 : 2;
+      return 0;
+    })
+  );
+}
+
+/** 사슴: 뿔 + 머리 + 반점 */
+function makeDeer(): number[][] {
+  const S = 25, cx = 12.5;
+  return Array.from({ length: S }, (_, r) =>
+    Array.from({ length: S }, (_, c) => {
+      const x = c + 0.5, y = r + 0.5;
+      // 왼쪽 뿔 가지
+      if (pip(x, y, [[7, 8], [5, 1], [7, 5]])) return 4;
+      if (pip(x, y, [[5, 1], [3, 4], [5, 5]])) return 4;
+      if (pip(x, y, [[5, 1], [8, 3], [7, 5]])) return 4;
+      // 오른쪽 뿔 가지
+      if (pip(x, y, [[17, 8], [19, 1], [17, 5]])) return 4;
+      if (pip(x, y, [[19, 1], [22, 4], [20, 5]])) return 4;
+      if (pip(x, y, [[19, 1], [16, 3], [17, 5]])) return 4;
+      // 귀
+      const lex = (x - 6) / 2.5, ley = (y - 10.5) / 3;
+      if (lex * lex + ley * ley < 1) return 2;
+      const rex = (x - 19) / 2.5, rey = (y - 10.5) / 3;
+      if (rex * rex + rey * rey < 1) return 2;
+      // 머리 원
+      const hd = Math.sqrt((x - cx) ** 2 + (y - 11.5) ** 2);
+      if (hd > 7) return 0;
+      // 눈
+      if (Math.sqrt((x - 9.5) ** 2 + (y - 10.5) ** 2) < 1.2) return 5;
+      if (Math.sqrt((x - 15.5) ** 2 + (y - 10.5) ** 2) < 1.2) return 5;
+      // 코
+      const nd = Math.sqrt((x - cx) ** 2 + (y - 14) ** 2);
+      if (nd < 2.5) return nd < 1.5 ? 2 : 1;
+      // 반점
+      const dots: [number,number][] = [[10, 8], [14, 9], [11.5, 12]];
+      for (const [dx2, dy2] of dots) {
+        if (Math.sqrt((x - dx2) ** 2 + (y - dy2) ** 2) < 1) return 3;
+      }
+      return hd < 4 ? 2 : 1;
+    })
+  );
+}
+
 /* ── 페이지 목록 ── */
 export const PAGES: PageMeta[] = [
   { id: 'mandala',   title: '만다라',     subtitle: '원형 보석 패턴',   grid: makeMandala(),   numberColors: MANDALA_COLORS },
@@ -911,5 +1858,43 @@ export const PAGES: PageMeta[] = [
   { id: 'snowflake', title: '눈꽃',       subtitle: '6각 결정 무늬',   grid: makeSnowflake(), numberColors: SNOWFLAKE_COLORS },
   { id: 'peacock',   title: '공작새',     subtitle: '화려한 깃털',     grid: makePeacock(),   numberColors: PEACOCK_COLORS },
   { id: 'ship',      title: '범선',       subtitle: '대항해 범선',     grid: makeShip(),      numberColors: SHIP_COLORS },
-  { id: 'dragon',    title: '용',         subtitle: '불을 뿜는 용',   grid: makeDragon(),    numberColors: DRAGON_COLORS },
+  { id: 'dragon',    title: '용',         subtitle: '불을 뿜는 용',    grid: makeDragon(),    numberColors: DRAGON_COLORS },
+  // ── 추가 20x20 도안 ──
+  { id: 'dog',        title: '강아지',    subtitle: '귀여운 강아지',   grid: makeDog(),        numberColors: DOG_COLORS },
+  { id: 'rabbit',     title: '토끼',      subtitle: '깜찍한 토끼',     grid: makeRabbit(),     numberColors: RABBIT_COLORS },
+  { id: 'bear',       title: '곰',        subtitle: '포근한 곰돌이',   grid: makeBear(),       numberColors: BEAR_COLORS },
+  { id: 'bird',       title: '새',        subtitle: '파란 하늘 친구',  grid: makeBird(),       numberColors: BIRD_COLORS },
+  { id: 'tulip',      title: '튤립',      subtitle: '봄날 튤립',       grid: makeTulip(),      numberColors: TULIP_COLORS },
+  { id: 'cactus',     title: '선인장',    subtitle: '사막의 생명',     grid: makeCactus(),     numberColors: CACTUS_COLORS },
+  { id: 'house',      title: '집',        subtitle: '따뜻한 우리 집',  grid: makeHouse(),      numberColors: HOUSE_COLORS },
+  { id: 'umbrella',   title: '우산',      subtitle: '빗속의 우산',     grid: makeUmbrella(),   numberColors: UMBRELLA_COLORS },
+  { id: 'balloon',    title: '열기구',    subtitle: '하늘을 날아요',   grid: makeBalloon(),    numberColors: BALLOON_COLORS },
+  { id: 'icecream',   title: '아이스크림', subtitle: '달콤한 아이스크림', grid: makeIceCream(),  numberColors: ICECREAM_COLORS },
+  { id: 'watermelon', title: '수박',      subtitle: '여름 수박',       grid: makeWatermelon(), numberColors: WATERMELON_COLORS },
+  { id: 'cherry',     title: '체리',      subtitle: '새콤달콤 체리',   grid: makeCherry(),     numberColors: CHERRY_COLORS },
+  { id: 'strawberry', title: '딸기',      subtitle: '빨간 딸기',       grid: makeStrawberry(), numberColors: STRAWBERRY_COLORS },
+  { id: 'lightbulb',  title: '전구',      subtitle: '아이디어 전구',   grid: makeLightbulb(),  numberColors: LIGHTBULB_COLORS },
+  { id: 'car',        title: '자동차',    subtitle: '빨간 자동차',     grid: makeCar(),        numberColors: CAR_COLORS },
+  { id: 'dragonfly',  title: '잠자리',    subtitle: '여름 잠자리',     grid: makeDragonfly(),  numberColors: DRAGONFLY_COLORS },
+  { id: 'mushroom',   title: '버섯',      subtitle: '동화 속 버섯',    grid: makeMushroom(),   numberColors: MUSHROOM_COLORS },
+  { id: 'clover',     title: '네잎클로버', subtitle: '행운의 클로버',   grid: makeClover(),     numberColors: CLOVER_COLORS },
+  // ── 추가 25x25 도안 ──
+  { id: 'whale',      title: '고래',      subtitle: '바다의 거인',     grid: makeWhale(),      numberColors: WHALE_COLORS },
+  { id: 'fox',        title: '여우',      subtitle: '영리한 여우',     grid: makeFox(),        numberColors: FOX_COLORS },
+  { id: 'owl',        title: '올빼미',    subtitle: '지혜의 새',       grid: makeOwl(),        numberColors: OWL_COLORS },
+  { id: 'unicorn',    title: '유니콘',    subtitle: '마법의 유니콘',   grid: makeUnicorn(),    numberColors: UNICORN_COLORS },
+  { id: 'goldfish',   title: '금붕어',    subtitle: '황금빛 금붕어',   grid: makeGoldfish(),   numberColors: GOLDFISH_COLORS },
+  { id: 'lighthouse', title: '등대',      subtitle: '바다의 등불',     grid: makeLighthouse(), numberColors: LIGHTHOUSE_COLORS },
+  { id: 'lotus',      title: '연꽃',      subtitle: '청순한 연꽃',     grid: makeLotus(),      numberColors: LOTUS_COLORS },
+  { id: 'planet',     title: '행성',      subtitle: '신비한 우주',     grid: makePlanet(),     numberColors: PLANET_COLORS },
+  { id: 'jellyfish',  title: '해파리',    subtitle: '빛나는 해파리',   grid: makeJellyfish(),  numberColors: JELLYFISH_COLORS },
+  { id: 'phoenix',    title: '불사조',    subtitle: '불꽃의 새',       grid: makePhoenix(),    numberColors: PHOENIX_COLORS },
+  { id: 'panda',      title: '판다',      subtitle: '귀여운 판다',     grid: makePanda(),      numberColors: PANDA_COLORS },
+  { id: 'elephant',   title: '코끼리',    subtitle: '지혜로운 코끼리', grid: makeElephant(),   numberColors: ELEPHANT_COLORS },
+  { id: 'koifish',    title: '비단잉어',  subtitle: '화려한 비단잉어', grid: makeKoiFish(),    numberColors: KOIFISH_COLORS },
+  { id: 'treehouse',  title: '나무집',    subtitle: '숲속 나무집',     grid: makeTreehouse(),  numberColors: TREEHOUSE_COLORS },
+  { id: 'princess',   title: '공주',      subtitle: '동화 속 공주',    grid: makePrincess(),   numberColors: PRINCESS_COLORS },
+  { id: 'seahorse',   title: '해마',      subtitle: '바다의 해마',     grid: makeSeahorse(),   numberColors: SEAHORSE_COLORS },
+  { id: 'crystal',    title: '수정',      subtitle: '투명한 보석 수정', grid: makeCrystal(),   numberColors: CRYSTAL_COLORS },
+  { id: 'deer',       title: '사슴',      subtitle: '우아한 사슴',     grid: makeDeer(),       numberColors: DEER_COLORS },
 ];

@@ -1,6 +1,6 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useRef, useCallback } from 'react';
 import {
-  View, Text, FlatList, TouchableOpacity,
+  View, Text, FlatList, TouchableOpacity, Alert,
   StyleSheet, Dimensions, SafeAreaView,
   Platform, StatusBar,
 } from 'react-native';
@@ -10,7 +10,10 @@ import { PageMeta } from '../types';
 import PixelGrid from '../components/PixelGrid';
 import { useAllProgress, PageProgress } from '../hooks/useProgress';
 import { useCustomPages } from '../hooks/useCustomPages';
+import { usePoints } from '../hooks/usePoints';
 import { shareArtwork } from '../utils/sharing';
+
+const SHARE_POINT_REWARD = 10; // 공유 1회당 적립 캐시
 
 const STATUS_BAR_HEIGHT = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0;
 const { width } = Dimensions.get('window');
@@ -22,10 +25,21 @@ interface Props {
   navHeight: number;
 }
 
-function FramedArtwork({ page, progress }: { page: PageMeta; progress: PageProgress }) {
+function FramedArtwork({
+  page, progress, onShareSuccess,
+}: {
+  page: PageMeta;
+  progress: PageProgress;
+  onShareSuccess?: () => void;
+}) {
   const cols = page.grid[0]?.length ?? 1;
   const cellSize = ART_SIZE / cols;
   const captureRef = useRef<View>(null);
+
+  const handleShare = async () => {
+    const ok = await shareArtwork(captureRef, page.title);
+    if (ok && onShareSuccess) onShareSuccess();
+  };
 
   return (
     <View style={styles.frameOuter}>
@@ -43,10 +57,7 @@ function FramedArtwork({ page, progress }: { page: PageMeta; progress: PageProgr
       </View>
       <View style={styles.frameTitleRow}>
         <Text style={styles.frameTitle}>{page.title}</Text>
-        <TouchableOpacity
-          onPress={() => shareArtwork(captureRef, page.title)}
-          style={styles.frameShareBtn}
-        >
+        <TouchableOpacity onPress={handleShare} style={styles.frameShareBtn}>
           <MaterialCommunityIcons name="share-variant" size={14} color="#D946EF" />
         </TouchableOpacity>
       </View>
@@ -58,11 +69,21 @@ export default function MyRoomScreen({ onSelectPage, navHeight }: Props) {
   const { customPages } = useCustomPages();
   const allPages = useMemo(() => [...PAGES, ...customPages], [customPages]);
   const { progressMap, loading } = useAllProgress(undefined, allPages);
+  const { addBonus } = usePoints();
 
   const completedPages = useMemo(() =>
     allPages.filter(p => progressMap[p.id]?.status === 'completed'),
     [allPages, progressMap]
   );
+
+  const handleShareSuccess = useCallback(() => {
+    addBonus(SHARE_POINT_REWARD);
+    Alert.alert(
+      '공유 완료! 🎉',
+      `작품을 공유해줘서 감사해요!\n${SHARE_POINT_REWARD}C가 적립되었습니다.`,
+      [{ text: '확인' }],
+    );
+  }, [addBonus]);
 
   const renderItem = ({ item }: { item: PageMeta }) => (
     <TouchableOpacity
@@ -70,7 +91,11 @@ export default function MyRoomScreen({ onSelectPage, navHeight }: Props) {
       activeOpacity={0.85}
       onPress={() => onSelectPage(item.id)}
     >
-      <FramedArtwork page={item} progress={progressMap[item.id]} />
+      <FramedArtwork
+        page={item}
+        progress={progressMap[item.id]}
+        onShareSuccess={handleShareSuccess}
+      />
     </TouchableOpacity>
   );
 

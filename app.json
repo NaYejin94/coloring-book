@@ -2,7 +2,7 @@
   "expo": {
     "name": "보석 컬러링",
     "slug": "coloring-book",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -14,7 +14,10 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.nayejin.coloringbook"
+      "bundleIdentifier": "com.nayejin.coloringbook",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -24,16 +27,24 @@
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.nayejin.coloringbook",
-      "versionCode": 1,
+      "versionCode": 5,
       "permissions": [
         "android.permission.INTERNET",
-        "android.permission.VIBRATE"
+        "android.permission.VIBRATE",
+        "com.google.android.gms.permission.AD_ID"
       ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": [],
+    "plugins": [
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-7044179546270679~6958463736"
+        }
+      ]
+    ],
     "extra": {
       "eas": {
         "projectId": "7c832d6a-c12e-4af0-968b-5ce2db9625e0"
