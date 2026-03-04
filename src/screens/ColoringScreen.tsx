@@ -12,6 +12,7 @@ import { loadCustomPages } from '../pages/customPages';
 import { PageMeta } from '../types';
 import ColorSelector from '../components/ColorSelector';
 import PixelGrid from '../components/PixelGrid';
+import MiniMap from '../components/MiniMap';
 import GuideModal from '../components/GuideModal';
 import SampleModal from '../components/SampleModal';
 import CompletionModal from '../components/CompletionModal';
@@ -89,9 +90,19 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
   const colorTotalsRef = useRef(colorTotals);
   colorTotalsRef.current = colorTotals;
 
+  // ── 색상 그룹 파트 시스템 ─────────────────────────
+  // 4색 이상이면 절반씩 2파트로 분할, 3색 이하는 단일 파트
+  const colorGroups = useMemo(() => {
+    const nums = Object.keys(numberColors).map(Number).sort((a, b) => a - b);
+    if (nums.length <= 3) return [nums];
+    const half = Math.ceil(nums.length / 2);
+    return [nums.slice(0, half), nums.slice(half)];
+  }, [numberColors]);
+
   // ── 게임 상태 ─────────────────────────────────────
   const [filledCells,      setFilledCells]      = useState<Record<string, boolean>>({});
   const [selectedNum,      setSelectedNum]       = useState<number | null>(null);
+  const [currentSection,   setCurrentSection]    = useState(0);
   const [guideVisible,     setGuideVisible]      = useState(false);
   const [sampleVisible,    setSampleVisible]     = useState(false);
   const [completionVisible,setCompletionVisible] = useState(false);
@@ -101,6 +112,12 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
   const [hintNum,          setHintNum]           = useState<number | null>(null);
   const [itemMode,         setItemMode]          = useState<'none' | 'bucket'>('none');
   const [confettiVisible,  setConfettiVisible]   = useState(false);
+
+  // 현재 섹션까지 활성화된 색상 번호 집합 (파트 미구분 시 undefined)
+  const activeNumsSet = useMemo(
+    () => new Set(colorGroups.slice(0, currentSection + 1).flat()),
+    [colorGroups, currentSection]
+  );
 
   // ── 핀치/패닝 Animated 값 ────────────────────────
   const scaleAnim      = useRef(new Animated.Value(1)).current;
@@ -124,6 +141,11 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
   const lastMidRef     = useRef<{ px: number; py: number } | null>(null);
   const isMultiRef     = useRef(false);
   const pinchRafRef    = useRef<number | null>(null); // 핀치 RAF 스로틀
+
+  // 파트 시스템 refs (RAF 콜백에서 최신값 참조)
+  const colorGroupsRef    = useRef(colorGroups);    colorGroupsRef.current    = colorGroups;
+  const currentSectionRef = useRef(0);              currentSectionRef.current = currentSection;
+  const activeNumsSetRef  = useRef(activeNumsSet);  activeNumsSetRef.current  = activeNumsSet;
 
   // 드로잉 RAF 배치 ref
   const pendingDrawRef          = useRef(false);
@@ -191,6 +213,8 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
 
     filledPerColorRef.current    = {};
     pendingColorCompleteRef.current = null;
+    setCurrentSection(0);
+    currentSectionRef.current = 0;
 
     AsyncStorage.getItem(storageKey).then(data => {
       const saved: Record<string, boolean> = data ? JSON.parse(data) : {};
@@ -209,13 +233,29 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
         }
       });
       filledPerColorRef.current = perColor;
+
+      // 저장된 진행 상태에서 현재 파트(섹션) 복원
+      let section = 0;
+      for (let s = 0; s < colorGroupsRef.current.length - 1; s++) {
+        const done = colorGroupsRef.current[s].every(
+          n => (perColor[n] || 0) >= (colorTotalsRef.current[n] || 0)
+        );
+        if (done) section = s + 1; else break;
+      }
+      setCurrentSection(section);
+      currentSectionRef.current = section;
+
+      // 복원된 섹션의 첫 번째 미완성 색상 선택
+      const sectionNums = colorGroupsRef.current[section] ?? [];
+      const firstNum = sectionNums.find(
+        n => (perColor[n] || 0) < (colorTotalsRef.current[n] || 1)
+      ) ?? sectionNums[0] ?? Math.min(...Object.keys(numberColors).map(Number));
+      setSelectedNum(firstNum);
+      selectedNumRef.current = firstNum;
     });
     AsyncStorage.getItem(guideKey).then(shown => {
       if (!shown) { setGuideVisible(true); AsyncStorage.setItem(guideKey, 'true'); }
     });
-    const firstNum = Math.min(...Object.keys(numberColors).map(Number));
-    setSelectedNum(firstNum);
-    selectedNumRef.current = firstNum;
   }, [pageId]);
 
   // ── 황금 보석 타이머 ───────────────────────────────
@@ -348,26 +388,39 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
         setFilledCells({ ...filledRef.current });
         AsyncStorage.setItem(storageKey, JSON.stringify(filledRef.current));
 
-        // ── 색상 자동 진행 (도안 완성이 아닐 때만) ──
+        // ── 색상 자동 진행 / 파트 완성 처리 (도안 완성이 아닐 때만) ──
         if (pendingColorCompleteRef.current !== null && !pendingCompletionRef.current) {
-          const completedNum = pendingColorCompleteRef.current;
           pendingColorCompleteRef.current = null;
 
-          // 다음 미완성 색 탐색 (현재 색 기준 순환)
-          const allNums = Object.keys(colorTotalsRef.current).map(Number).sort((a, b) => a - b);
-          const idx = allNums.indexOf(completedNum);
-          let nextNum: number | null = null;
-          for (let i = 1; i < allNums.length; i++) {
-            const candidate = allNums[(idx + i) % allNums.length];
-            const filled = filledPerColorRef.current[candidate] || 0;
-            const total  = colorTotalsRef.current[candidate]    || 0;
-            if (filled < total) { nextNum = candidate; break; }
-          }
-          if (nextNum !== null) {
-            setSelectedNum(nextNum);
-            selectedNumRef.current = nextNum;
+          const currentGroup  = colorGroupsRef.current[currentSectionRef.current] ?? [];
+          const isLastSection = currentSectionRef.current >= colorGroupsRef.current.length - 1;
+          const sectionDone   = currentGroup.every(
+            n => (filledPerColorRef.current[n] || 0) >= (colorTotalsRef.current[n] || 0)
+          );
+
+          if (sectionDone && !isLastSection) {
+            // 파트 완성 → 광고 → 다음 파트 활성화
+            const nextSec = currentSectionRef.current + 1;
+            showAd();
+            setCurrentSection(nextSec);
+            currentSectionRef.current = nextSec;
+            const nextFirst = colorGroupsRef.current[nextSec]?.[0];
+            if (nextFirst !== undefined) { setSelectedNum(nextFirst); selectedNumRef.current = nextFirst; }
             if (vibrationRef.current) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             playSelect();
+          } else {
+            // 일반 색상 완성 → 현재 활성 파트 안에서 다음 미완성 색 탐색
+            const active = colorGroupsRef.current.slice(0, currentSectionRef.current + 1).flat();
+            let nextNum: number | null = null;
+            for (const n of active) {
+              if ((filledPerColorRef.current[n] || 0) < (colorTotalsRef.current[n] || 0)) { nextNum = n; break; }
+            }
+            if (nextNum !== null) {
+              setSelectedNum(nextNum);
+              selectedNumRef.current = nextNum;
+              if (vibrationRef.current) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+              playSelect();
+            }
           }
         } else {
           pendingColorCompleteRef.current = null;
@@ -602,7 +655,14 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
             <MaterialCommunityIcons name="chevron-left" size={22} color="#1E293B" />
           </TouchableOpacity>
           <View style={styles.headerCenter}>
-            <Text style={styles.headerTitle} numberOfLines={1}>{page.title}</Text>
+            <View style={styles.headerTitleRow}>
+              <Text style={styles.headerTitle} numberOfLines={1}>{page.title}</Text>
+              {colorGroups.length > 1 && (
+                <View style={styles.partBadge}>
+                  <Text style={styles.partBadgeText}>파트 {currentSection + 1}/{colorGroups.length}</Text>
+                </View>
+              )}
+            </View>
             <View style={styles.headerSubRow}>
               <Text style={styles.headerSub}>{Math.round(progress * 100)}% 완료</Text>
               <View style={styles.headerDot} />
@@ -679,9 +739,18 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
                 cellSize={baseCellSize}
                 selectedNum={selectedNum}
                 hintNum={hintNum}
+                activeNums={colorGroups.length > 1 ? activeNumsSet : undefined}
               />
             </Animated.View>
           </View>
+          {/* 미니맵: 우하단 절대 위치 / 탭 시 줌 리셋 */}
+          <MiniMap
+            grid={grid}
+            numberColors={numberColors}
+            filledCells={filledCells}
+            activeNums={colorGroups.length > 1 ? activeNumsSet : undefined}
+            onPress={resetZoom}
+          />
         </View>
 
         {/* ── 툴 버튼 ── */}
@@ -742,6 +811,7 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
             filledCells={filledCells}
             selectedNum={selectedNum}
             onSelect={num => { playSelect(); setSelectedNum(prev => prev === num ? null : num); }}
+            activeNums={colorGroups.length > 1 ? activeNumsSet : undefined}
           />
           <View style={styles.banner}>
             <BannerAd unitId={BANNER_ID} size={BannerAdSize.BANNER} />
@@ -803,8 +873,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC',
     alignItems: 'center', justifyContent: 'center',
   },
-  headerCenter: { flex: 1, alignItems: 'center' },
-  headerTitle:  { color: '#1E293B', fontSize: 15, fontWeight: '800' },
+  headerCenter:   { flex: 1, alignItems: 'center' },
+  headerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  headerTitle:    { color: '#1E293B', fontSize: 15, fontWeight: '800' },
+  partBadge: {
+    backgroundColor: '#F3E8FF',
+    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderWidth: 1,
+    borderColor: '#D8B4FE',
+  },
+  partBadgeText: { color: '#7C3AED', fontSize: 9, fontWeight: '800' },
   headerSubRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
   headerSub:    { color: '#9333EA', fontSize: 10, fontWeight: '800' },
   headerDot:    { width: 3, height: 3, borderRadius: 2, backgroundColor: '#D8B4FE' },

@@ -8,11 +8,16 @@ import MyRoomScreen from './src/screens/MyRoomScreen';
 import ImageConverterScreen from './src/screens/ImageConverterScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import PointsScreen from './src/screens/PointsScreen';
+import CanvasMapScreen from './src/screens/CanvasMapScreen';
+import TileColoringScreen from './src/screens/TileColoringScreen';
+import { CANVASES } from './src/canvases';
 
 type Tab = 'home' | 'points' | 'myroom' | 'my';
 type Overlay =
   | { name: 'coloring'; pageId: string }
-  | { name: 'converter' };
+  | { name: 'converter' }
+  | { name: 'canvas-map'; canvasId: string }
+  | { name: 'tile-coloring'; canvasId: string; tileIndex: number };
 
 // 콘텐츠가 탭바에 가리지 않도록 필요한 하단 패딩
 export const NAV_H = Platform.OS === 'ios' ? 112 : 96;
@@ -47,15 +52,41 @@ function AppContent() {
       />
     );
   }
+  if (overlay?.name === 'canvas-map') {
+    const canvas = CANVASES.find(c => c.id === overlay.canvasId);
+    if (canvas) return (
+      <CanvasMapScreen
+        canvas={canvas}
+        refreshKey={refreshKey}
+        onBack={() => { setRefreshKey(k => k + 1); setOverlay(null); }}
+        onSelectTile={tileIndex =>
+          setOverlay({ name: 'tile-coloring', canvasId: overlay.canvasId, tileIndex })
+        }
+      />
+    );
+  }
+  if (overlay?.name === 'tile-coloring') {
+    const canvas = CANVASES.find(c => c.id === overlay.canvasId);
+    if (canvas) return (
+      <TileColoringScreen
+        canvas={canvas}
+        tileIndex={overlay.tileIndex}
+        onBack={() =>
+          setOverlay({ name: 'canvas-map', canvasId: overlay.canvasId })
+        }
+      />
+    );
+  }
 
   const goColoring = (pageId: string) => setOverlay({ name: 'coloring', pageId });
+  const goCanvas   = (canvasId: string) => setOverlay({ name: 'canvas-map', canvasId });
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F8F9FD' }}>
       <StatusBar barStyle="dark-content" backgroundColor="#F8F9FD" />
 
       {/* 탭 컨텐츠 */}
-      {activeTab === 'home'   && <HomeScreen onSelectPage={goColoring} refreshKey={refreshKey} navHeight={NAV_H} />}
+      {activeTab === 'home'   && <HomeScreen onSelectPage={goColoring} onSelectCanvas={goCanvas} refreshKey={refreshKey} navHeight={NAV_H} />}
       {activeTab === 'points' && <PointsScreen navHeight={NAV_H} />}
       {activeTab === 'myroom' && <MyRoomScreen onSelectPage={goColoring} navHeight={NAV_H} />}
       {activeTab === 'my'     && <SettingsScreen onResetDone={() => setRefreshKey(k => k + 1)} navHeight={NAV_H} />}

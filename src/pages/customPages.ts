@@ -7,7 +7,13 @@ export async function loadCustomPages(): Promise<PageMeta[]> {
   const raw = await AsyncStorage.getItem(CUSTOM_PAGES_KEY);
   if (!raw) return [];
   try {
-    return JSON.parse(raw) as PageMeta[];
+    const pages = JSON.parse(raw) as PageMeta[];
+    // 구버전 커스텀 페이지에 theme/difficulty 기본값 보완
+    return pages.map(p => ({
+      ...p,
+      theme:      p.theme      ?? '자연힐링',
+      difficulty: p.difficulty ?? 'simple',
+    }));
   } catch {
     return [];
   }

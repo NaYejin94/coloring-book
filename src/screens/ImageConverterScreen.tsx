@@ -93,6 +93,7 @@ export default function ImageConverterScreen({ onBack, onSaved }: Props) {
       id: pageId, title: title.trim(),
       subtitle: subtitle.trim() || '나만의 작품',
       grid: result.grid, numberColors: result.numberColors,
+      theme: '자연힐링', difficulty: 'simple',
     };
     await saveCustomPage(page);
     setSaving(false);

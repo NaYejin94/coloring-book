@@ -8,10 +8,11 @@ interface Props {
   filledCells: Record<string, boolean>;
   selectedNum: number | null;
   onSelect: (num: number) => void;
+  activeNums?: Set<number>;
 }
 
 export default function ColorSelector({
-  numberColors, grid, filledCells, selectedNum, onSelect,
+  numberColors, grid, filledCells, selectedNum, onSelect, activeNums,
 }: Props) {
   const nums = Object.keys(numberColors).map(Number).sort((a, b) => a - b);
 
@@ -30,13 +31,22 @@ export default function ColorSelector({
     return c;
   }, [grid, filledCells, nums]);
 
+  // activeNums 중 미완성인 것만 표시 (완성된 색은 팔레트에서 즉시 제거)
+  const displayNums = useMemo(() => {
+    const base = activeNums ? nums.filter(n => activeNums.has(n)) : nums;
+    return base.filter(n => {
+      const { total, filled } = counts[n] ?? { total: 0, filled: 0 };
+      return !(total > 0 && filled >= total);
+    });
+  }, [nums, counts, activeNums]);
+
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.container}
     >
-      {nums.map(num => {
+      {displayNums.map(num => {
         const color = numberColors[num];
         const { total, filled } = counts[num] ?? { total: 0, filled: 0 };
         const done     = total > 0 && filled >= total;
