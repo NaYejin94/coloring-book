@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
+import { Asset } from 'expo-asset';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Svg, { Rect } from 'react-native-svg';
 import { CanvasMeta, TileItem } from '../types';
@@ -249,16 +250,11 @@ export default function CanvasMapScreen({ canvas, onBack, onSelectTile, refreshK
 
   const processCanvasImage = useCallback(async () => {
     try {
-      const asset = Image.resolveAssetSource(canvas.imageSource);
-      const uri = asset.uri;
-      let base64: string;
-      if (uri.startsWith('file://') || uri.startsWith('/')) {
-        base64 = await FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 });
-      } else {
-        const tmpPath = FileSystem.cacheDirectory + `asset_${canvas.id}.png`;
-        await FileSystem.downloadAsync(uri, tmpPath);
-        base64 = await FileSystem.readAsStringAsync(tmpPath, { encoding: FileSystem.EncodingType.Base64 });
-      }
+      const expoAsset = await Asset.fromModule(canvas.imageSource).downloadAsync();
+      if (!expoAsset.localUri) throw new Error('localUri가 null');
+      const base64 = await FileSystem.readAsStringAsync(expoAsset.localUri, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
 
       const gridWidth  = canvas.tileCols * canvas.tileW;
       const gridHeight = canvas.tileRows * canvas.tileH;
