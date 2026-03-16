@@ -43,7 +43,8 @@
         {
           "androidAppId": "ca-app-pub-7044179546270679~6958463736"
         }
-      ]
+      ],
+      "./plugins/withGradlePatch"
     ],
     "extra": {
       "eas": {
