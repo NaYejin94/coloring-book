@@ -78,17 +78,26 @@ export default function ColoringScreen({ pageId, onBack, onReady }: Props) {
     } catch {}
 
     setProcessing(true);
+    let step = 'start';
     try {
-      // expo-asset으로 앱 캐시에 복사 → FileSystem으로 base64 변환
-      // (file:///android_asset/ 경로는 FileSystem이 직접 못 읽으므로 downloadAsync로 캐시로 복사)
+      step = 'asset.download';
       const expoAsset = await Asset.fromModule(p.imageSource).downloadAsync();
-      const localUri = expoAsset.localUri!;
+      const localUri = expoAsset.localUri;
+
+      step = 'check.localUri';
+      if (!localUri) throw new Error(`localUri가 null (hash:${expoAsset.hash})`);
+
+      step = 'fs.readBase64';
       const base64 = await FileSystem.readAsStringAsync(localUri, {
         encoding: FileSystem.EncodingType.Base64,
       });
+
+      step = 'check.base64';
+      if (!base64 || base64.length < 100) throw new Error(`base64 너무 짧음: ${base64?.length}자`);
+
       const imageSrc = `data:image/png;base64,${base64}`;
 
-      // processorRef가 준비될 때까지 대기 (최대 5초)
+      step = 'wait.processor';
       let waited = 0;
       while (!processorRef.current && waited < 5000) {
         await new Promise(r => setTimeout(r, 100));
@@ -96,14 +105,15 @@ export default function ColoringScreen({ pageId, onBack, onReady }: Props) {
       }
       if (!processorRef.current) throw new Error('ImageProcessor 초기화 실패');
 
+      step = 'processImage';
       const result = await processorRef.current.processImage(imageSrc, 40, 40, 15);
       await AsyncStorage.setItem(cacheKey, JSON.stringify(result));
       setProcessedPage({ ...p, grid: result.grid, numberColors: result.numberColors });
     } catch (e: any) {
-      console.error('Image processing failed:', e);
+      console.error('Image processing failed at step:', step, e);
       Alert.alert(
         '이미지 변환 실패',
-        `도안을 불러오지 못했습니다.\n\n오류: ${e?.message ?? '알 수 없음'}`,
+        `[${step}]\n${e?.message ?? '알 수 없음'}`,
         [{ text: '확인', onPress: onBack }],
       );
     } finally {
