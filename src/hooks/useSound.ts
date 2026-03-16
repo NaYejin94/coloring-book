@@ -45,13 +45,11 @@ function toBase64(bytes: number[]): string {
 }
 
 /**
- * 크리스탈 보석 터치 사운드
- * - 3ms 임팩트 노이즈 ("톡!" 충격음)
- * - 4ms 후 2차 클릭 트랜지언트 ("차락" 이중 충돌감)
- * - 고차 하모닉스 (3배/5배음)로 유리 질감
- * - 고주파 시머로 크리스탈 반짝임
+ * 라인스톤 배치 사운드 — 부드러운 "퉁" ASMR
+ * - 날카로운 충격 없이 둥글고 따뜻한 톤
+ * - 천천히 감쇠하는 소프트 클릭
  */
-function generateCrystalPingWav(freq: number, dur = 0.22, volume = 0.48): string {
+function generateCrystalPingWav(freq: number, dur = 0.14, volume = 0.28): string {
   const n = Math.floor(SAMPLE_RATE * dur);
   const bytes = wavHeader(n);
   let seed = freq * 1000;
@@ -60,45 +58,41 @@ function generateCrystalPingWav(freq: number, dur = 0.22, volume = 0.48): string
   for (let i = 0; i < n; i++) {
     const t = i / SAMPLE_RATE;
 
-    // 1. 날카로운 임팩트 (3ms) — 유리 "톡!" 충격
-    const impact = t < 0.003
-      ? rand() * Math.exp(-t * 1200) * 0.7
+    // 1. 아주 부드러운 임팩트 (1.5ms) — 날카롭지 않게
+    const impact = t < 0.0015
+      ? rand() * Math.exp(-t * 700) * 0.22
       : 0;
 
-    // 2. 이중 클릭 (4~8ms) — "차락" 이중 충돌감
-    const click = (t > 0.004 && t < 0.008)
-      ? rand() * Math.exp(-(t - 0.004) * 800) * 0.25
-      : 0;
+    // 2. 따뜻한 낮은 공명 — 레진 보석 무게감
+    const bodyEnv = Math.min(t * 300, 1) * Math.exp(-t * 45);
+    const body = bodyEnv * 0.35 * (
+      Math.sin(2 * Math.PI * 160 * t) +
+      0.25 * Math.sin(2 * Math.PI * 240 * t)
+    );
 
-    // 3. 메인 크리스탈 톤 — 빠른 감쇠
-    const env = Math.min(t * 400, 1) * Math.exp(-t * 30);
+    // 3. 부드러운 상단 클릭 톤 (천천히 어택)
+    const clickEnv = Math.min(t * 200, 1) * Math.exp(-t * 75);
+    const click = clickEnv * 0.25 * (
+      Math.sin(2 * Math.PI * freq * t) +
+      0.12 * Math.sin(2 * Math.PI * freq * 2.005 * t)
+    );
 
-    // 4. 고차 하모닉스로 유리 밝기
-    const tone =
-      0.40 * Math.sin(2 * Math.PI * freq * t) +
-      0.20 * Math.sin(2 * Math.PI * (freq * 1.005) * t) +   // 미세 디튠
-      0.18 * Math.sin(2 * Math.PI * freq * 2 * t) +          // 2배음
-      0.10 * Math.sin(2 * Math.PI * freq * 3 * t) +          // 3배음 (유리)
-      0.06 * Math.sin(2 * Math.PI * freq * 5.04 * t);        // 비정수배음 (크리스탈)
-
-    // 5. 고주파 시머 (빠르게 소멸)
-    const shimmer = Math.sin(2 * Math.PI * freq * 7.2 * t) *
-                    Math.exp(-t * 60) * 0.04;
-
-    const v = volume * (env * (tone + shimmer) + impact + click);
+    const v = volume * (impact + body + click);
     const s = Math.max(-32767, Math.min(32767, Math.round(v * 32767)));
     bytes.push(s & 0xff, (s >> 8) & 0xff);
   }
   return `data:audio/wav;base64,${toBase64(bytes)}`;
 }
 
+
 /**
- * 완성 아르페지오 — C5→E5→G5→C6 + 마지막 코드 서스테인
+ * 완성 사운드 — 부드러운 글리산도 + 따뜻한 코드 서스테인
+ * 날카로운 어택 없이 천천히 페이드인되는 음표들
  */
 function generateCompleteWav(): string {
   const freqs = [523, 659, 784, 1047]; // C5 E5 G5 C6
-  const noteDur = 0.18;
-  const chordDur = 0.4;
+  const noteDur = 0.22;
+  const chordDur = 0.65;
   const totalDur = noteDur * freqs.length + chordDur;
   const n = Math.floor(SAMPLE_RATE * totalDur);
   const bytes = wavHeader(n);
@@ -108,21 +102,21 @@ function generateCompleteWav(): string {
     let v = 0;
 
     if (t < noteDur * freqs.length) {
-      // 아르페지오 구간
       const noteIdx = Math.min(Math.floor(t / noteDur), freqs.length - 1);
-      const noteT = t - noteIdx * noteDur;
-      const freq = freqs[noteIdx];
-      const env = Math.min(noteT * 400, 1) * Math.exp(-noteT * 15);
-      v = env * 0.42 * (
+      const noteT   = t - noteIdx * noteDur;
+      const freq    = freqs[noteIdx];
+      // 부드러운 어택 (빠른 공격 없이 천천히)
+      const env = Math.min(noteT * 120, 1) * Math.exp(-noteT * 9);
+      v = env * 0.30 * (
         Math.sin(2 * Math.PI * freq * t) +
-        0.25 * Math.sin(2 * Math.PI * freq * 2 * t) +
-        0.08 * Math.sin(2 * Math.PI * freq * 3 * t)
+        0.18 * Math.sin(2 * Math.PI * freq * 2 * t) +
+        0.06 * Math.sin(2 * Math.PI * freq * 3 * t)
       );
     } else {
-      // 마지막 코드 서스테인
+      // 따뜻한 코드 서스테인 — 천천히 페이드아웃
       const chordT = t - noteDur * freqs.length;
-      const env = Math.exp(-chordT * 4);
-      v = env * 0.28 * freqs.reduce((sum, freq) =>
+      const env    = Math.min(chordT * 8, 1) * Math.exp(-chordT * 3);
+      v = env * 0.22 * freqs.reduce((sum, freq) =>
         sum + Math.sin(2 * Math.PI * freq * t) / freqs.length, 0
       );
     }
@@ -177,6 +171,7 @@ export function useSound() {
   const soundsRef   = useRef<Record<number, any>>({});
   const completeRef = useRef<any>(null);
   const selectRef   = useRef<any>(null);
+  const bgRef       = useRef<any>(null);
   const readyRef    = useRef(false);
 
   useEffect(() => {
@@ -212,6 +207,17 @@ export function useSound() {
           await new Promise(r => setTimeout(r, 30));
           const { sound } = await AudioLib.Sound.createAsync({ uri: generateSelectClickWav() });
           selectRef.current = sound;
+        }
+
+        // 배경음 로드 (MP3 파일, 루프)
+        if (!cancelled) {
+          await new Promise(r => setTimeout(r, 50));
+          const { sound: bgSound } = await AudioLib.Sound.createAsync(
+            // eslint-disable-next-line @typescript-eslint/no-var-requires
+            require('../../assets/sounds/Starlight_Garden.mp3'),
+            { isLooping: true, volume: 0.28 },
+          );
+          bgRef.current = bgSound;
           readyRef.current = true;
         }
       } catch {
@@ -225,6 +231,8 @@ export function useSound() {
       Object.values(soundsRef.current).forEach(s => s?.unloadAsync?.());
       completeRef.current?.unloadAsync?.();
       selectRef.current?.unloadAsync?.();
+      bgRef.current?.stopAsync?.().catch(() => {});
+      bgRef.current?.unloadAsync?.();
       soundsRef.current = {};
       readyRef.current  = false;
     };
@@ -263,5 +271,21 @@ export function useSound() {
     } catch {}
   }, [settings.soundEnabled]);
 
-  return { playTap, playComplete, playSelect };
+  /** 배경음 시작 */
+  const playBgMusic = useCallback(async () => {
+    if (!settings.soundEnabled) return;
+    try {
+      const s = bgRef.current;
+      if (!s) return;
+      await s.setPositionAsync(0);
+      await s.playAsync();
+    } catch {}
+  }, [settings.soundEnabled]);
+
+  /** 배경음 정지 */
+  const stopBgMusic = useCallback(async () => {
+    try { await bgRef.current?.stopAsync(); } catch {}
+  }, []);
+
+  return { playTap, playComplete, playSelect, playBgMusic, stopBgMusic };
 }

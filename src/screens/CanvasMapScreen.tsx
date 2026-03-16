@@ -8,11 +8,14 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView,
   Dimensions, SafeAreaView, Platform, StatusBar, Animated,
+  Alert, Image, ActivityIndicator,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as FileSystem from 'expo-file-system/legacy';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Svg, { Rect } from 'react-native-svg';
-import { CanvasMeta } from '../types';
+import { CanvasMeta, TileItem } from '../types';
+import ImageProcessor, { ImageProcessorRef } from '../components/ImageProcessor';
 
 const { width } = Dimensions.get('window');
 const STATUS_H   = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0;
@@ -21,8 +24,9 @@ const H_PADDING  = 16;
 interface Props {
   canvas: CanvasMeta;
   onBack: () => void;
-  onSelectTile: (tileIndex: number) => void;
+  onSelectTile: (tileIndex: number, resolvedCanvas: CanvasMeta) => void;
   refreshKey?: number;
+  onReady?: () => void;
 }
 
 // ── 타일 하나를 작은 SVG로 렌더 (지도 뷰용, 텍스트 없음) ────────────
@@ -100,8 +104,12 @@ const MiniTile = React.memo(function MiniTile({
   );
 });
 
-// ── CanvasMapScreen ───────────────────────────────────────────────────
-export default function CanvasMapScreen({ canvas, onBack, onSelectTile, refreshKey = 0 }: Props) {
+// ── CanvasMapContent (타일 지도 실제 렌더링) ──────────────────────────
+interface ContentProps extends Props {
+  canvas: CanvasMeta; // tiles 채워진 상태
+}
+
+function CanvasMapContent({ canvas, onBack, onSelectTile, refreshKey = 0 }: ContentProps) {
   const { tileCols, tileRows, tileW, tileH, numberColors, tiles } = canvas;
 
   // 타일별 진행 상황 로드
@@ -196,7 +204,7 @@ export default function CanvasMapScreen({ canvas, onBack, onSelectTile, refreshK
                     borderWidth: isCompleted ? 0.8 : 0.3,
                   },
                 ]}
-                onPress={() => onSelectTile(tile.tileIndex)}
+                onPress={() => onSelectTile(tile.tileIndex, canvas)}
                 activeOpacity={0.75}
               >
                 <MiniTile
@@ -228,6 +236,99 @@ export default function CanvasMapScreen({ canvas, onBack, onSelectTile, refreshK
         <Text style={styles.hint}>타일을 탭하면 색칠을 시작할 수 있어요</Text>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+// ── CanvasMapScreen (이미지 처리 wrapper) ─────────────────────────────
+export default function CanvasMapScreen({ canvas, onBack, onSelectTile, refreshKey = 0, onReady }: Props) {
+  const processorRef = useRef<ImageProcessorRef>(null);
+  const [resolvedCanvas, setResolvedCanvas] = useState<CanvasMeta | null>(
+    canvas.imageSource ? null : canvas,
+  );
+  const [processingImage, setProcessingImage] = useState(!!canvas.imageSource);
+
+  const processCanvasImage = useCallback(async () => {
+    try {
+      const asset = Image.resolveAssetSource(canvas.imageSource);
+      const uri = asset.uri;
+      let base64: string;
+      if (uri.startsWith('file://') || uri.startsWith('/')) {
+        base64 = await FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 });
+      } else {
+        const tmpPath = FileSystem.cacheDirectory + `asset_${canvas.id}.png`;
+        await FileSystem.downloadAsync(uri, tmpPath);
+        base64 = await FileSystem.readAsStringAsync(tmpPath, { encoding: FileSystem.EncodingType.Base64 });
+      }
+
+      const gridWidth  = canvas.tileCols * canvas.tileW;
+      const gridHeight = canvas.tileRows * canvas.tileH;
+      const result = await processorRef.current!.processImage(
+        `data:image/png;base64,${base64}`, gridWidth, gridHeight, 15,
+      );
+
+      const tiles: TileItem[] = [];
+      for (let tr = 0; tr < canvas.tileRows; tr++) {
+        for (let tc = 0; tc < canvas.tileCols; tc++) {
+          const tileIndex = tr * canvas.tileCols + tc;
+          const grid: number[][] = [];
+          for (let r = 0; r < canvas.tileH; r++) {
+            const row: number[] = [];
+            for (let c = 0; c < canvas.tileW; c++) {
+              row.push(result.grid[tr * canvas.tileH + r]?.[tc * canvas.tileW + c] ?? 0);
+            }
+            grid.push(row);
+          }
+          tiles.push({ tileIndex, grid });
+        }
+      }
+
+      await AsyncStorage.setItem(
+        `canvas_tiles_v2_${canvas.id}`,
+        JSON.stringify({ tiles, numberColors: result.numberColors }),
+      );
+      setResolvedCanvas({ ...canvas, tiles, numberColors: result.numberColors });
+      setProcessingImage(false);
+    } catch (e) {
+      console.error('Canvas image processing failed:', e);
+      Alert.alert('오류', '이미지 변환에 실패했습니다.');
+      onBack();
+    }
+  }, [canvas, onBack]);
+
+  useEffect(() => {
+    if (!canvas.imageSource) return;
+    const cacheKey = `canvas_tiles_v2_${canvas.id}`;
+    AsyncStorage.getItem(cacheKey).then(cached => {
+      if (cached) {
+        const { tiles, numberColors } = JSON.parse(cached);
+        setResolvedCanvas({ ...canvas, tiles, numberColors });
+        setProcessingImage(false);
+      } else {
+        setTimeout(processCanvasImage, 300);
+      }
+    });
+  }, [canvas.id]);
+
+  useEffect(() => { onReady?.(); }, []);
+
+  if (processingImage || !resolvedCanvas) {
+    return (
+      <View style={{ flex: 1, backgroundColor: '#0f1535', justifyContent: 'center', alignItems: 'center' }}>
+        <ImageProcessor ref={processorRef} />
+        <ActivityIndicator size="large" color="#9333ea" />
+        <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14, marginTop: 12 }}>도안 분석 중...</Text>
+        <Text style={{ color: 'rgba(255,255,255,0.35)', fontSize: 11, marginTop: 4 }}>처음 한 번만 진행돼요</Text>
+      </View>
+    );
+  }
+
+  return (
+    <CanvasMapContent
+      canvas={resolvedCanvas}
+      onBack={onBack}
+      onSelectTile={onSelectTile}
+      refreshKey={refreshKey}
+    />
   );
 }
 

@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 
 // ── 테스트/실제 ID 스위치 ──────────────────────────────────
-const IS_TEST = true;
+const IS_TEST = false;
 
 // 실제 광고 ID
 const REAL_BANNER_ID       = 'ca-app-pub-7044179546270679/8626409836';

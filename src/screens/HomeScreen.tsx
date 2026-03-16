@@ -1,10 +1,10 @@
 import React, { useMemo, useRef, useCallback, useState, useEffect } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity, Pressable, Animated,
-  StyleSheet, Dimensions, ScrollView,
+  StyleSheet, Dimensions, ScrollView, Image,
   Platform, StatusBar,
 } from 'react-native';
-import Svg, { Rect, Polygon } from 'react-native-svg';
+import Svg, { Polygon } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PAGES } from '../pages';
@@ -24,6 +24,15 @@ const CARD_GAP   = 14;
 const H_PAD      = 20;
 const CARD_SIZE  = (width - H_PAD * 2 - CARD_GAP) / 2;
 const THUMB_SIZE = CARD_SIZE - 20;
+
+// 캔버스 ID → 디자인 이미지 매핑 (있는 것만)
+const CANVAS_IMAGES: Record<string, any> = {
+  cat_teacup:    require('../../assets/designs/cat_teacup.png'),
+  rabbit_flower: require('../../assets/designs/rabbit_flower.png'),
+  redpanda_study:require('../../assets/designs/redpanda_study.png'),
+  squirrel_baker:require('../../assets/designs/squirrel_baker.png'),
+  terrarium_deer:require('../../assets/designs/terrarium_deer.png'),
+};
 
 const THEMES: { key: PageTheme | 'all' | 'bookmark'; label: string; emoji: string }[] = [
   { key: 'all',        label: '전체',       emoji: '✦' },
@@ -57,48 +66,56 @@ function DiamondIcon({ size = 12, color = '#F59E0B' }: { size?: number; color?: 
   );
 }
 
-/* ── 캔버스 썸네일 (viewBox 스케일: 카드 전체 너비 채우기, 여백 없음) ── */
+/* ── 캔버스 썸네일 ── */
 function CanvasThumbnail({ canvas }: { canvas: CanvasMeta }) {
-  const totalW   = canvas.tileCols * canvas.tileW;
-  const totalH   = canvas.tileRows * canvas.tileH;
-  const displayH = CARD_SIZE * (totalH / totalW);
-
-  const cells = useMemo(() => {
-    const els: React.ReactNode[] = [];
-    els.push(<Rect key="bg" x={0} y={0} width={totalW} height={totalH} fill="#f0ebff" />);
-    canvas.tiles.forEach(tile => {
-      const tileRow = Math.floor(tile.tileIndex / canvas.tileCols);
-      const tileCol = tile.tileIndex % canvas.tileCols;
-      tile.grid.forEach((row, r) => {
-        row.forEach((v, c) => {
-          if (v === 0) return;
-          const x    = tileCol * canvas.tileW + c;
-          const y    = tileRow * canvas.tileH + r;
-          const fill = canvas.numberColors[v] ?? '#aaa';
-          els.push(
-            <Rect key={`${tile.tileIndex}_${r}_${c}`}
-              x={x} y={y} width={1} height={1} fill={fill} />,
-          );
-        });
-      });
-    });
-    return els;
-  }, [canvas, totalW, totalH]);
-
-  // viewBox로 90×88 캔버스를 카드 너비(CARD_SIZE)에 꽉 차게 스케일
+  const img = canvas.imageSource ?? CANVAS_IMAGES[canvas.id];
+  if (img) {
+    return (
+      <Image
+        source={img}
+        style={{ width: CARD_SIZE, height: CARD_SIZE }}
+        resizeMode="cover"
+      />
+    );
+  }
+  // 이미지 없는 캔버스는 그라디언트 폴백
+  const colors = Object.values(canvas.numberColors);
+  const palette = [
+    colors[0] ?? '#a78bfa',
+    colors[Math.floor(colors.length / 2)] ?? '#7c3aed',
+    colors[colors.length - 1] ?? '#4f46e5',
+  ] as [string, string, string];
   return (
-    <Svg
-      width={CARD_SIZE}
-      height={displayH}
-      viewBox={`0 0 ${totalW} ${totalH}`}
+    <LinearGradient
+      colors={palette}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{ width: CARD_SIZE, height: CARD_SIZE, alignItems: 'center', justifyContent: 'center' }}
     >
-      {cells}
-    </Svg>
+      <MaterialCommunityIcons name="view-grid" size={36} color="rgba(255,255,255,0.9)" />
+    </LinearGradient>
   );
 }
 
 /* ── 픽셀 썸네일 ── */
 function Thumbnail({ item, progress, size }: { item: PageMeta; progress?: PageProgress; size: number }) {
+  // AI 이미지 기반 도안
+  if (item.imageSource) {
+    return (
+      <View style={{ width: size, height: size }}>
+        <Image
+          source={item.imageSource}
+          style={{ width: size, height: size }}
+          resizeMode="cover"
+        />
+        {/* AI 도안 배지 */}
+        <View style={s.aiBadge}>
+          <Text style={s.aiBadgeText}>✦ AI</Text>
+        </View>
+      </View>
+    );
+  }
+
   const cols     = item.grid[0]?.length ?? 1;
   const cellSize = size / cols;
 
@@ -127,6 +144,40 @@ function Thumbnail({ item, progress, size }: { item: PageMeta; progress?: PagePr
   );
 }
 
+/* ── 이어하기 미니 카드 ── */
+const CONTINUE_CARD_W = 120;
+function ContinueCard({ item, progress, onPress }: { item: PageMeta; progress: PageProgress; onPress: () => void }) {
+  const pct = progress.percentage ?? 0;
+  return (
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={s.continueCard}>
+      <View style={s.continueThumb}>
+        {item.imageSource ? (
+          <Image source={item.imageSource} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+        ) : (
+          <PixelGrid
+            grid={item.grid}
+            numberColors={item.numberColors}
+            filledCells={progress.filledCells}
+            cellSize={(CONTINUE_CARD_W - 2) / (item.grid[0]?.length ?? 1)}
+            displayMode="normal"
+          />
+        )}
+        <LinearGradient
+          colors={['transparent', 'rgba(0,0,0,0.55)']}
+          style={StyleSheet.absoluteFill}
+        />
+        <View style={s.continuePct}>
+          <Text style={s.continuePctText}>{pct}%</Text>
+        </View>
+      </View>
+      <Text style={s.continueTitle} numberOfLines={2}>{item.title}</Text>
+      <View style={s.continueBar}>
+        <View style={[s.continueBarFill, { width: `${pct}%` as any }]} />
+      </View>
+    </TouchableOpacity>
+  );
+}
+
 /* ── 페이지 카드 ── */
 function PageCard({
   item, progress, bgColor, bookmarked, onPress, onBookmark,
@@ -147,7 +198,7 @@ function PageCard({
   return (
     <Pressable onPressIn={pressIn} onPressOut={pressOut} onPress={onPress} style={{ flex: 1 }}>
       <Animated.View style={[s.card, { transform: [{ scale }] }]}>
-        <View style={[s.thumbWrap, { backgroundColor: bgColor }]}>
+        <View style={[s.thumbWrap, { backgroundColor: item.imageSource ? '#EEF2FF' : bgColor }]}>
           <Thumbnail item={item} progress={progress} size={THUMB_SIZE} />
           {pct > 0 && pct < 100 && (
             <View style={s.pctBadge}><Text style={s.pctBadgeText}>{pct}%</Text></View>
@@ -226,22 +277,35 @@ export default function HomeScreen({ onSelectPage, onSelectCanvas, refreshKey, n
     [allPages, progressMap],
   );
 
-  // 테마 필터 적용 (캔버스는 'all'일 때만 포함)
-  const gridItems = useMemo((): GridItem[] => {
-    const canvasItems: GridItem[] = activeTheme === 'all'
-      ? CANVASES.map(c => ({ type: 'canvas' as const, data: c }))
-      : [];
+  // 이어하기 대상 (진행 중인 도안, 최근 진행률 높은 순)
+  const inProgressPages = useMemo(() =>
+    allPages
+      .filter(p => progressMap[p.id]?.status === 'in_progress')
+      .sort((a, b) => (progressMap[b.id]?.percentage ?? 0) - (progressMap[a.id]?.percentage ?? 0))
+      .slice(0, 8),
+    [allPages, progressMap],
+  );
 
+  // 테마 필터 적용
+  const gridItems = useMemo((): GridItem[] => {
+    let canvases: CanvasMeta[];
     let pages: PageMeta[];
+
     if (activeTheme === 'bookmark') {
-      pages = allPages.filter(p => bookmarks.has(p.id));
+      canvases = CANVASES.filter(c => bookmarks.has(c.id));
+      pages    = allPages.filter(p => bookmarks.has(p.id));
     } else if (activeTheme === 'all') {
-      pages = allPages;
+      canvases = CANVASES;
+      pages    = allPages;
     } else {
-      pages = allPages.filter(p => (p.theme ?? '자연힐링') === activeTheme);
+      canvases = CANVASES.filter(c => (c.theme ?? '자연힐링') === activeTheme);
+      pages    = allPages.filter(p => (p.theme ?? '자연힐링') === activeTheme);
     }
 
-    return [...canvasItems, ...pages.map(p => ({ type: 'page' as const, data: p }))];
+    return [
+      ...canvases.map(c => ({ type: 'canvas' as const, data: c })),
+      ...pages.map(p => ({ type: 'page' as const, data: p })),
+    ];
   }, [activeTheme, allPages, bookmarks]);
 
   const rows = useMemo((): GridRow[] => {
@@ -252,7 +316,8 @@ export default function HomeScreen({ onSelectPage, onSelectCanvas, refreshKey, n
     return result;
   }, [gridItems]);
 
-  const featuredPage = allPages[0];
+  // 히어로: 진행 중인 도안 우선, 없으면 첫 번째 도안
+  const featuredPage = inProgressPages[0] ?? allPages[0];
   const heroSize     = Math.min(width - H_PAD * 2, 280);
 
   const renderCard = useCallback((item: GridItem | null, idx: number) => {
@@ -320,7 +385,11 @@ export default function HomeScreen({ onSelectPage, onSelectCanvas, refreshKey, n
             style={StyleSheet.absoluteFill}
           >
             <View style={s.heroContent}>
-              <View style={s.heroBadge}><Text style={s.heroBadgeText}>✦  Daily Pick</Text></View>
+              <View style={s.heroBadge}>
+                <Text style={s.heroBadgeText}>
+                  {inProgressPages.length > 0 ? '▶  이어하기' : '✦  추천 도안'}
+                </Text>
+              </View>
               <View style={s.heroBottom}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.heroTitle} numberOfLines={1}>{featuredPage.title}</Text>
@@ -328,12 +397,38 @@ export default function HomeScreen({ onSelectPage, onSelectCanvas, refreshKey, n
                 </View>
                 <View style={s.heroBtn}>
                   <MaterialCommunityIcons name="play" size={14} color="#0F172A" />
-                  <Text style={s.heroBtnText}>시작</Text>
+                  <Text style={s.heroBtnText}>
+                    {inProgressPages.length > 0 ? '계속하기' : '시작'}
+                  </Text>
                 </View>
               </View>
             </View>
           </LinearGradient>
         </TouchableOpacity>
+      )}
+
+      {/* 이어하기 섹션 (진행 중인 도안이 2개 이상일 때) */}
+      {inProgressPages.length >= 2 && (
+        <View style={s.continueSection}>
+          <View style={s.sectionTitleRow}>
+            <MaterialCommunityIcons name="history" size={16} color="#7C3AED" />
+            <Text style={s.sectionTitle}>이어하기</Text>
+            <Text style={s.sectionSub}>{inProgressPages.length}개 진행 중</Text>
+          </View>
+          <ScrollView
+            horizontal showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 10, paddingRight: 4 }}
+          >
+            {inProgressPages.map(p => (
+              <ContinueCard
+                key={p.id}
+                item={p}
+                progress={progressMap[p.id]!}
+                onPress={() => onSelectPage(p.id)}
+              />
+            ))}
+          </ScrollView>
+        </View>
       )}
 
       {/* 카테고리 칩 */}
@@ -360,14 +455,14 @@ export default function HomeScreen({ onSelectPage, onSelectCanvas, refreshKey, n
       {/* 섹션 타이틀 */}
       <View style={s.gridHeader}>
         <Text style={s.gridTitle}>
-          {activeTheme === 'all' ? '새로운 도안' : THEMES.find(t => t.key === activeTheme)?.label}
+          {activeTheme === 'all' ? '전체 도안' : THEMES.find(t => t.key === activeTheme)?.label}
         </Text>
         <Text style={s.gridCount}>{gridItems.length}개</Text>
       </View>
     </>
   ), [
     totalPoints, featuredPage, progressMap, heroSize, allPages.length,
-    completedCount, activeTheme, gridItems.length, onSelectPage,
+    completedCount, activeTheme, gridItems.length, onSelectPage, inProgressPages,
   ]);
 
   return (
@@ -504,6 +599,51 @@ const s = StyleSheet.create({
   /* 캔버스 카드 전용 */
   mosaicTag:     { backgroundColor: '#EDE9FE', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   mosaicTagText: { color: '#7C3AED', fontSize: 9, fontWeight: '800' },
+
+  /* AI 뱃지 (이미지 기반 도안) */
+  aiBadge: {
+    position: 'absolute', bottom: 6, left: 6,
+    backgroundColor: 'rgba(124,58,237,0.85)',
+    borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2,
+  },
+  aiBadgeText: { color: '#fff', fontSize: 8, fontWeight: '900', letterSpacing: 0.5 },
+
+  /* 이어하기 섹션 */
+  continueSection: { marginBottom: 20 },
+  sectionTitleRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12,
+  },
+  sectionTitle: { fontSize: 15, fontWeight: '900', color: '#0F172A', flex: 1 },
+  sectionSub:   { fontSize: 11, fontWeight: '600', color: '#94A3B8' },
+
+  /* 이어하기 카드 */
+  continueCard: {
+    width: CONTINUE_CARD_W,
+    backgroundColor: '#fff',
+    borderRadius: 18,
+    overflow: 'hidden',
+    borderWidth: 1, borderColor: '#F1F5F9',
+    shadowColor: '#0F172A', shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06, shadowRadius: 6, elevation: 2,
+  },
+  continueThumb: {
+    width: CONTINUE_CARD_W, height: CONTINUE_CARD_W,
+    backgroundColor: '#EEF2FF', overflow: 'hidden',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  continuePct: {
+    position: 'absolute', bottom: 6, right: 6,
+    backgroundColor: '#7C3AED', borderRadius: 8,
+    paddingHorizontal: 5, paddingVertical: 2,
+  },
+  continuePctText: { color: '#fff', fontSize: 9, fontWeight: '900' },
+  continueTitle: {
+    fontSize: 11, fontWeight: '700', color: '#0F172A',
+    paddingHorizontal: 8, paddingTop: 8, paddingBottom: 4,
+    lineHeight: 15,
+  },
+  continueBar:     { height: 3, backgroundColor: '#F1F5F9', margin: 8, marginTop: 0, borderRadius: 2, overflow: 'hidden' },
+  continueBarFill: { height: '100%', backgroundColor: '#7C3AED', borderRadius: 2 },
 
   /* 빈 상태 */
   empty:     { alignItems: 'center', paddingVertical: 52, gap: 12 },

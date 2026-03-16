@@ -9,6 +9,7 @@ export interface PageMeta {
   numberColors: Record<number, string>;
   theme: PageTheme;          // 테마 카테고리
   difficulty: PageDifficulty; // 난이도: 20x20=simple, 25x25=standard, 30x30+=detailed
+  imageSource?: any;         // AI 이미지 기반 도안 (require()로 로드, 없으면 프로그래매틱 그리드)
 }
 
 export interface TileItem {
@@ -20,10 +21,13 @@ export interface CanvasMeta {
   id: string;
   title: string;
   subtitle: string;
-  tileCols: number;          // 타일 열 수 (e.g. 10)
-  tileRows: number;          // 타일 행 수 (e.g. 8)
-  tileW: number;             // 타일당 셀 너비 (e.g. 9)
-  tileH: number;             // 타일당 셀 높이 (e.g. 11)
+  theme?: PageTheme;
+  difficulty?: PageDifficulty;
+  tileCols: number;          // 타일 열 수
+  tileRows: number;          // 타일 행 수
+  tileW: number;             // 타일당 셀 너비
+  tileH: number;             // 타일당 셀 높이
   numberColors: Record<number, string>;  // 전체 공유 팔레트
-  tiles: TileItem[];         // 길이 = tileCols × tileRows
+  tiles: TileItem[];         // 런타임에 imageSource 처리 후 채워짐
+  imageSource?: any;         // AI 이미지 기반: 런타임에 ImageProcessor로 타일 생성
 }

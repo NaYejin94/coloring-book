@@ -1,12 +1,13 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   View, Text, TouchableOpacity, PanResponder, StyleSheet, Animated,
   Dimensions, SafeAreaView, Alert, Platform, StatusBar,
-  ActivityIndicator,
+  ActivityIndicator, Image,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import ImageProcessor, { ImageProcessorRef } from '../components/ImageProcessor';
 import { PAGES } from '../pages';
 import { loadCustomPages } from '../pages/customPages';
 import { PageMeta } from '../types';
@@ -40,10 +41,16 @@ const INIT_CH = MAX_GRID_HEIGHT - CANVAS_BORDER * 2;
 interface Props {
   pageId: string;
   onBack: () => void;
+  onReady?: () => void;
 }
 
-export default function ColoringScreen({ pageId, onBack }: Props) {
+export default function ColoringScreen({ pageId, onBack, onReady }: Props) {
   const [page, setPage] = useState<PageMeta | null>(PAGES.find(p => p.id === pageId) ?? null);
+  const [processedPage, setProcessedPage] = useState<PageMeta | null>(null);
+  const [processing, setProcessing] = useState(false);
+  const processorRef = useRef<ImageProcessorRef>(null);
+
+  useEffect(() => { onReady?.(); }, []);
 
   useEffect(() => {
     const found = PAGES.find(p => p.id === pageId);
@@ -57,15 +64,82 @@ export default function ColoringScreen({ pageId, onBack }: Props) {
     }
   }, [pageId]);
 
-  if (!page) {
+  const processImagePage = useCallback(async (p: PageMeta) => {
+    const cacheKey = `img_page_v2_${p.id}`;
+    try {
+      const cached = await AsyncStorage.getItem(cacheKey);
+      if (cached) {
+        const { grid, numberColors } = JSON.parse(cached);
+        setProcessedPage({ ...p, grid, numberColors });
+        return;
+      }
+    } catch {}
+
+    setProcessing(true);
+    try {
+      // ImageProcessor(WebView)를 file:// origin으로 실행하므로
+      // android_asset, file://, http:// URI 모두 img.src로 직접 로딩 가능
+      const asset = Image.resolveAssetSource(p.imageSource);
+      const imageSrc = asset.uri;
+
+      // processorRef가 준비될 때까지 대기 (최대 5초)
+      let waited = 0;
+      while (!processorRef.current && waited < 5000) {
+        await new Promise(r => setTimeout(r, 100));
+        waited += 100;
+      }
+      if (!processorRef.current) throw new Error('ImageProcessor 초기화 실패');
+
+      const result = await processorRef.current.processImage(imageSrc, 40, 40, 15);
+      await AsyncStorage.setItem(cacheKey, JSON.stringify(result));
+      setProcessedPage({ ...p, grid: result.grid, numberColors: result.numberColors });
+    } catch (e: any) {
+      console.error('Image processing failed:', e);
+      Alert.alert(
+        '이미지 변환 실패',
+        `도안을 불러오지 못했습니다.\n\n오류: ${e?.message ?? '알 수 없음'}`,
+        [{ text: '확인', onPress: onBack }],
+      );
+    } finally {
+      setProcessing(false);
+    }
+  }, [onBack]);
+
+  useEffect(() => {
+    if (!page) return;
+    if (!page.imageSource) {
+      setProcessedPage(page);
+    } else {
+      processImagePage(page);
+    }
+  }, [page, processImagePage]);
+
+  const showPage = processedPage;
+
+  if (!showPage || processing) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#F8F9FD', justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#D946EF" />
+      <View style={{ flex: 1, backgroundColor: '#F8F9FD', justifyContent: 'center', alignItems: 'center', gap: 16 }}>
+        {page?.imageSource && <ImageProcessor ref={processorRef} />}
+        <View style={{
+          width: 72, height: 72, borderRadius: 24,
+          backgroundColor: '#F3E8FF',
+          alignItems: 'center', justifyContent: 'center',
+        }}>
+          <ActivityIndicator size="large" color="#9333EA" />
+        </View>
+        {processing ? (
+          <>
+            <Text style={{ color: '#1E293B', fontSize: 16, fontWeight: '800' }}>도안 분석 중...</Text>
+            <Text style={{ color: '#94A3B8', fontSize: 12 }}>AI가 색상 팔레트를 만들고 있어요 💎</Text>
+          </>
+        ) : (
+          <Text style={{ color: '#94A3B8', fontSize: 14 }}>불러오는 중...</Text>
+        )}
       </View>
     );
   }
 
-  return <ColoringScreenContent page={page} pageId={pageId} onBack={onBack} />;
+  return <ColoringScreenContent page={showPage} pageId={pageId} onBack={onBack} />;
 }
 
 function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageId: string; onBack: () => void }) {
@@ -740,6 +814,7 @@ function ColoringScreenContent({ page, pageId, onBack }: { page: PageMeta; pageI
                 selectedNum={selectedNum}
                 hintNum={hintNum}
                 activeNums={colorGroups.length > 1 ? activeNumsSet : undefined}
+                cellStyle="mosaic"
               />
             </Animated.View>
           </View>

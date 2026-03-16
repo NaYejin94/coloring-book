@@ -50,10 +50,11 @@ export default function SampleModal({ visible, page, onClose }: Props) {
               numberColors={numberColors}
               filledCells={allFilled}
               cellSize={cellSize}
+              cellStyle="mosaic"
             />
           </View>
           <TouchableOpacity style={styles.startBtn} onPress={onClose}>
-            <Text style={styles.startBtnText}>보석 채우러 가기</Text>
+            <Text style={styles.startBtnText}>{page.imageSource ? '채우러 가기' : '보석 채우러 가기'}</Text>
           </TouchableOpacity>
         </View>
       </View>

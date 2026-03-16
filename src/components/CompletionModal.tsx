@@ -263,6 +263,7 @@ export default function CompletionModal({ visible, page, earnedCash, totalCash, 
                       numberColors={numberColors}
                       filledCells={allFilled}
                       cellSize={cellSize}
+                      cellStyle="mosaic"
                     />
                   </View>
                 </View>

@@ -35,7 +35,8 @@ const INIT_CH = MAX_GRID_H - CANVAS_BORDER * 2;
 interface Props {
   canvas: CanvasMeta;
   tileIndex: number;
-  onBack: () => void;        // 타일 지도로 돌아가기
+  onBack: () => void;
+  onReady?: () => void;
 }
 
 // ── 전체 캔버스 미니맵 (우상단 섬네일) ──────────────────────────────
@@ -80,9 +81,11 @@ const miniStyles = StyleSheet.create({
 });
 
 // ── 메인 ─────────────────────────────────────────────────────────────
-export default function TileColoringScreen({ canvas, tileIndex, onBack }: Props) {
+export default function TileColoringScreen({ canvas, tileIndex, onBack, onReady }: Props) {
   const tile = canvas.tiles[tileIndex];
   if (!tile) return null;
+
+  useEffect(() => { onReady?.(); }, []);
 
   const { numberColors } = canvas;
   const { grid } = tile;
@@ -148,11 +151,17 @@ export default function TileColoringScreen({ canvas, tileIndex, onBack }: Props)
 
   const { show: showAd }         = useInterstitialAd();
   const { show: showRewardedAd } = useRewardedAd();
-  const { playTap, playComplete, playSelect } = useSound();
+  const { playTap, playComplete, playSelect, playBgMusic, stopBgMusic } = useSound();
   const { settings }             = useSettings();
   const { totalPoints, earnPoints, addBonus } = usePoints();
   const vibrationRef = useRef(settings.vibrationEnabled);
   vibrationRef.current = settings.vibrationEnabled;
+
+  // 배경음 (마운트 시 재생, 언마운트 시 정지)
+  useEffect(() => {
+    const timer = setTimeout(() => playBgMusic(), 600);
+    return () => { clearTimeout(timer); stopBgMusic(); };
+  }, []);
 
   // 초기화
   useEffect(() => {
