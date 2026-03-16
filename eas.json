@@ -11,13 +11,15 @@
       "android": {
         "buildType": "apk"
       },
-      "distribution": "internal"
+      "distribution": "internal",
+      "prebuildCommand": "sh -c 'npx expo prebuild && node scripts/patch-gradle.js'"
     },
     "production": {
       "android": {
         "buildType": "app-bundle"
       },
-      "distribution": "store"
+      "distribution": "store",
+      "prebuildCommand": "npx expo prebuild"
     }
   },
   "submit": {
