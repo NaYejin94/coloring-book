@@ -5,6 +5,8 @@ import {
   ActivityIndicator, Image,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Asset } from 'expo-asset';
+import * as FileSystem from 'expo-file-system';
 import * as Haptics from 'expo-haptics';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import ImageProcessor, { ImageProcessorRef } from '../components/ImageProcessor';
@@ -77,10 +79,14 @@ export default function ColoringScreen({ pageId, onBack, onReady }: Props) {
 
     setProcessing(true);
     try {
-      // ImageProcessor(WebView)를 file:// origin으로 실행하므로
-      // android_asset, file://, http:// URI 모두 img.src로 직접 로딩 가능
-      const asset = Image.resolveAssetSource(p.imageSource);
-      const imageSrc = asset.uri;
+      // expo-asset으로 앱 캐시에 복사 → FileSystem으로 base64 변환
+      // (file:///android_asset/ 경로는 FileSystem이 직접 못 읽으므로 downloadAsync로 캐시로 복사)
+      const expoAsset = await Asset.fromModule(p.imageSource).downloadAsync();
+      const localUri = expoAsset.localUri!;
+      const base64 = await FileSystem.readAsStringAsync(localUri, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+      const imageSrc = `data:image/png;base64,${base64}`;
 
       // processorRef가 준비될 때까지 대기 (최대 5초)
       let waited = 0;

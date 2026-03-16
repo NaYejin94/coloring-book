@@ -229,32 +229,13 @@ const ImageProcessor = forwardRef<ImageProcessorRef>((_, ref) => {
   }, []);
 
   useImperativeHandle(ref, () => ({
-    processImage: async (imageSrc, gridWidth, gridHeight, colorCount) => {
-      // WebView canvas의 file:// 접근 제한 우회: base64 data URI로 변환
-      let finalSrc = imageSrc;
-      try {
-        let localUri = imageSrc;
-        if (imageSrc.startsWith('http://') || imageSrc.startsWith('https://')) {
-          const dest = `${FileSystem.cacheDirectory}tmp_proc_${Date.now()}.png`;
-          const dl = await FileSystem.downloadAsync(imageSrc, dest);
-          localUri = dl.uri;
-        }
-        if (localUri.startsWith('file://')) {
-          const b64 = await FileSystem.readAsStringAsync(localUri, {
-            encoding: FileSystem.EncodingType.Base64,
-          });
-          finalSrc = `data:image/png;base64,${b64}`;
-        }
-      } catch {
-        // 변환 실패 시 원본 URI로 폴백
-      }
-
+    processImage: (imageSrc, gridWidth, gridHeight, colorCount) => {
       return new Promise<ProcessResult>((resolve, reject) => {
         const requestId = `r_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
         pendingRef.current.set(requestId, { resolve, reject });
 
         const payload = JSON.stringify({
-          type: 'process', requestId, imageSrc: finalSrc, gridWidth, gridHeight, colorCount,
+          type: 'process', requestId, imageSrc, gridWidth, gridHeight, colorCount,
         });
         const js = `window.postMessage(${JSON.stringify(payload)}, '*'); true;`;
 
