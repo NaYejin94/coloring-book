@@ -8,15 +8,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView,
   Dimensions, SafeAreaView, Platform, StatusBar, Animated,
-  Alert, Image, ActivityIndicator,
+  Alert,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as FileSystem from 'expo-file-system/legacy';
-import { Asset } from 'expo-asset';
+import { CANVAS_DATA } from '../data/precomputed';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Svg, { Rect } from 'react-native-svg';
 import { CanvasMeta, TileItem } from '../types';
-import ImageProcessor, { ImageProcessorRef } from '../components/ImageProcessor';
 
 const { width } = Dimensions.get('window');
 const STATUS_H   = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0;
@@ -242,80 +240,18 @@ function CanvasMapContent({ canvas, onBack, onSelectTile, refreshKey = 0 }: Cont
 
 // ── CanvasMapScreen (이미지 처리 wrapper) ─────────────────────────────
 export default function CanvasMapScreen({ canvas, onBack, onSelectTile, refreshKey = 0, onReady }: Props) {
-  const processorRef = useRef<ImageProcessorRef>(null);
-  const [resolvedCanvas, setResolvedCanvas] = useState<CanvasMeta | null>(
-    canvas.imageSource ? null : canvas,
-  );
-  const [processingImage, setProcessingImage] = useState(!!canvas.imageSource);
-
-  const processCanvasImage = useCallback(async () => {
-    try {
-      const expoAsset = await Asset.fromModule(canvas.imageSource).downloadAsync();
-      if (!expoAsset.localUri) throw new Error('localUri가 null');
-      const base64 = await FileSystem.readAsStringAsync(expoAsset.localUri, {
-        encoding: FileSystem.EncodingType.Base64,
-      });
-
-      const gridWidth  = canvas.tileCols * canvas.tileW;
-      const gridHeight = canvas.tileRows * canvas.tileH;
-      const result = await processorRef.current!.processImage(
-        `data:image/png;base64,${base64}`, gridWidth, gridHeight, 15,
-      );
-
-      const tiles: TileItem[] = [];
-      for (let tr = 0; tr < canvas.tileRows; tr++) {
-        for (let tc = 0; tc < canvas.tileCols; tc++) {
-          const tileIndex = tr * canvas.tileCols + tc;
-          const grid: number[][] = [];
-          for (let r = 0; r < canvas.tileH; r++) {
-            const row: number[] = [];
-            for (let c = 0; c < canvas.tileW; c++) {
-              row.push(result.grid[tr * canvas.tileH + r]?.[tc * canvas.tileW + c] ?? 0);
-            }
-            grid.push(row);
-          }
-          tiles.push({ tileIndex, grid });
-        }
-      }
-
-      await AsyncStorage.setItem(
-        `canvas_tiles_v2_${canvas.id}`,
-        JSON.stringify({ tiles, numberColors: result.numberColors }),
-      );
-      setResolvedCanvas({ ...canvas, tiles, numberColors: result.numberColors });
-      setProcessingImage(false);
-    } catch (e) {
-      console.error('Canvas image processing failed:', e);
-      Alert.alert('오류', '이미지 변환에 실패했습니다.');
-      onBack();
-    }
-  }, [canvas, onBack]);
-
-  useEffect(() => {
-    if (!canvas.imageSource) return;
-    const cacheKey = `canvas_tiles_v2_${canvas.id}`;
-    AsyncStorage.getItem(cacheKey).then(cached => {
-      if (cached) {
-        const { tiles, numberColors } = JSON.parse(cached);
-        setResolvedCanvas({ ...canvas, tiles, numberColors });
-        setProcessingImage(false);
-      } else {
-        setTimeout(processCanvasImage, 300);
-      }
-    });
-  }, [canvas.id]);
+  const precomputed = CANVAS_DATA[canvas.id];
+  const resolvedCanvas: CanvasMeta | null = precomputed
+    ? { ...canvas, tiles: precomputed.tiles, numberColors: precomputed.numberColors }
+    : canvas.imageSource ? null : canvas;
 
   useEffect(() => { onReady?.(); }, []);
 
-  if (processingImage || !resolvedCanvas) {
-    return (
-      <View style={{ flex: 1, backgroundColor: '#0f1535', justifyContent: 'center', alignItems: 'center' }}>
-        <ImageProcessor ref={processorRef} />
-        <ActivityIndicator size="large" color="#9333ea" />
-        <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14, marginTop: 12 }}>도안 분석 중...</Text>
-        <Text style={{ color: 'rgba(255,255,255,0.35)', fontSize: 11, marginTop: 4 }}>처음 한 번만 진행돼요</Text>
-      </View>
-    );
+  if (!resolvedCanvas) {
+    // precomputed 데이터도 없고 imageSource도 없는 경우 (비정상)
+    Alert.alert('오류', `도안 데이터가 없습니다 (${canvas.id})`);
+    onBack();
+    return null;
   }
 
   return (
