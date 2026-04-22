@@ -5,11 +5,9 @@ import {
   ActivityIndicator, Image,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Asset } from 'expo-asset';
-import * as FileSystem from 'expo-file-system';
+import { PAGE_DATA } from '../data/precomputed';
 import * as Haptics from 'expo-haptics';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import ImageProcessor, { ImageProcessorRef } from '../components/ImageProcessor';
 import { PAGES } from '../pages';
 import { loadCustomPages } from '../pages/customPages';
 import { PageMeta } from '../types';
@@ -50,7 +48,6 @@ export default function ColoringScreen({ pageId, onBack, onReady }: Props) {
   const [page, setPage] = useState<PageMeta | null>(PAGES.find(p => p.id === pageId) ?? null);
   const [processedPage, setProcessedPage] = useState<PageMeta | null>(null);
   const [processing, setProcessing] = useState(false);
-  const processorRef = useRef<ImageProcessorRef>(null);
 
   useEffect(() => { onReady?.(); }, []);
 
@@ -78,42 +75,15 @@ export default function ColoringScreen({ pageId, onBack, onReady }: Props) {
     } catch {}
 
     setProcessing(true);
-    let step = 'start';
     try {
-      step = 'asset.download';
-      const expoAsset = await Asset.fromModule(p.imageSource).downloadAsync();
-      const localUri = expoAsset.localUri;
-
-      step = 'check.localUri';
-      if (!localUri) throw new Error(`localUri가 null (hash:${expoAsset.hash})`);
-
-      step = 'fs.readBase64';
-      const base64 = await FileSystem.readAsStringAsync(localUri, {
-        encoding: FileSystem.EncodingType.Base64,
-      });
-
-      step = 'check.base64';
-      if (!base64 || base64.length < 100) throw new Error(`base64 너무 짧음: ${base64?.length}자`);
-
-      const imageSrc = `data:image/png;base64,${base64}`;
-
-      step = 'wait.processor';
-      let waited = 0;
-      while (!processorRef.current && waited < 5000) {
-        await new Promise(r => setTimeout(r, 100));
-        waited += 100;
-      }
-      if (!processorRef.current) throw new Error('ImageProcessor 초기화 실패');
-
-      step = 'processImage';
-      const result = await processorRef.current.processImage(imageSrc, 40, 40, 15);
-      await AsyncStorage.setItem(cacheKey, JSON.stringify(result));
-      setProcessedPage({ ...p, grid: result.grid, numberColors: result.numberColors });
+      const precomputed = PAGE_DATA[p.id];
+      if (!precomputed) throw new Error(`precomputed 데이터 없음: ${p.id}`);
+      setProcessedPage({ ...p, grid: precomputed.grid, numberColors: precomputed.numberColors });
     } catch (e: any) {
-      console.error('Image processing failed at step:', step, e);
+      console.error('Image processing failed:', e);
       Alert.alert(
         '이미지 변환 실패',
-        `[${step}]\n${e?.message ?? '알 수 없음'}`,
+        e?.message ?? '알 수 없음',
         [{ text: '확인', onPress: onBack }],
       );
     } finally {
@@ -135,7 +105,7 @@ export default function ColoringScreen({ pageId, onBack, onReady }: Props) {
   if (!showPage || processing) {
     return (
       <View style={{ flex: 1, backgroundColor: '#F8F9FD', justifyContent: 'center', alignItems: 'center', gap: 16 }}>
-        {page?.imageSource && <ImageProcessor ref={processorRef} />}
+
         <View style={{
           width: 72, height: 72, borderRadius: 24,
           backgroundColor: '#F3E8FF',
